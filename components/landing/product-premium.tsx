@@ -5,10 +5,10 @@ import PresaleCta from "@/components/landing/presale-cta"
 import Reveal from "@/components/landing/reveal"
 
 const features = [
-  "Couro confortável",
-  "Caixa especial inclusa",
+  "Silicone ajustável",
+  "Placa em aço inoxidável",
   "QR code exclusivo",
-  "Mesma função de identificação",
+  "Caixa especial inclusa",
 ]
 
 export default function ProductPremium(): React.JSX.Element {
@@ -19,13 +19,13 @@ export default function ProductPremium(): React.JSX.Element {
           <div className="relative w-full max-w-md rotate-[-4deg] overflow-hidden rounded-[1.75rem] bg-cream shadow-2xl">
             <Image
               src="/landing/premium-product.jpg"
-              alt="Pulseira Premium de couro HB Tags"
+              alt="Pulseira Premium de silicone preto com placa de aço HB Tags"
               width={640}
               height={640}
               className="aspect-square w-full object-cover"
             />
             <span className="absolute right-4 bottom-4 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold tracking-wide text-white uppercase backdrop-blur-sm">
-              Couro
+              Silicone
             </span>
           </div>
         </div>
@@ -35,11 +35,11 @@ export default function ProductPremium(): React.JSX.Element {
             HB Tags Premium
           </p>
           <h2 className="font-sans text-3xl font-bold tracking-tight sm:text-4xl">
-            Pulseira Premium de couro com QR code para presentear.
+            Pulseira Premium de silicone com placa em aço e QR code.
           </h2>
           <p className="max-w-lg text-sm leading-relaxed text-brand-foreground/70 sm:text-base">
-            A mesma identificação que cuida, agora em uma pulseira de couro elegante e atemporal.
-            Ela chega em uma caixa especial, pronta para presentear alguém importante.
+            A mesma identificação que cuida, agora em silicone preto confortável e ajustável, com
+            placa exclusiva em aço inoxidável. Chega em caixa especial, pronta para presentear.
           </p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {features.map((feature) => (
@@ -60,7 +60,9 @@ export default function ProductPremium(): React.JSX.Element {
               className="h-12 rounded-full bg-brand-accent/70 px-6 text-brand-foreground"
             />
             <div>
-              <p className="text-[10px] tracking-[0.16em] text-brand-foreground/70 uppercase">Valor fixo</p>
+              <p className="text-[10px] tracking-[0.16em] text-brand-foreground/70 uppercase">
+                Valor único
+              </p>
               <p className="text-xl font-bold">R$ 149,90</p>
             </div>
           </div>

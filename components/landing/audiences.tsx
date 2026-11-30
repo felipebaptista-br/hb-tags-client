@@ -13,27 +13,34 @@ const audiences: {
     title: "Para idosos",
     description: "Mais autonomia para eles. Mais tranquilidade para toda a família.",
     image: "/landing/audience-elderly.jpg",
-    alt: "Idosa abraçando uma criança",
+    alt: "Idosa usando pulseira vermelha de identificação HB Tags",
   },
   {
     title: "Para crianças",
     description: "Identificação discreta para passeios, escola e viagens.",
     image: "/landing/audience-kids.jpg",
-    alt: "Criança brincando ao ar livre",
+    alt: "Criança usando pulseira vermelha infantil HB Tags",
     delay: "delay-100",
+  },
+  {
+    title: "Para neurodivergentes",
+    description: "Identificação segura com dados essenciais para quem cuida e acompanha.",
+    image: "/landing/audience-neuro.jpg",
+    alt: "Pessoa neurodivergente usando pulseira de identificação HB Tags",
+    delay: "delay-150",
   },
   {
     title: "Para pets",
     description: "Seu melhor amigo sempre com um caminho seguro de volta.",
     image: "/landing/audience-pets.jpg",
-    alt: "Cachorro correndo na praia",
+    alt: "Cachorro com tag de identificação em formato de osso",
     delay: "delay-200",
   },
   {
     title: "Para esportistas",
     description: "Informações essenciais para treinar com mais segurança.",
     image: "/landing/audience-athletes.jpg",
-    alt: "Corredor em trilha",
+    alt: "Esportista usando pulseira de identificação HB Tags",
     delay: "delay-300",
   },
 ]
@@ -54,7 +61,7 @@ export default function Audiences(): React.JSX.Element {
           </p>
         </div>
 
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {audiences.map((item) => (
             <li key={item.title}>
               <Reveal delayClassName={item.delay}>

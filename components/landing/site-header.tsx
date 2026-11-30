@@ -18,6 +18,7 @@ const navLinks = [
   { href: "#para-quem", label: "Para quem" },
   { href: "#como-funciona", label: "Como funciona" },
   { href: "#premium", label: "Premium" },
+  { href: "#tag-pet", label: "Tag Pet" },
   { href: "#quem-somos", label: "Quem somos" },
   { href: "#duvidas", label: "Dúvidas" },
 ]

@@ -25,7 +25,8 @@ export default function Hero(): React.JSX.Element {
               </span>
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Pulseiras de identificação com QR code para idosos, crianças, pets e esportistas.
+              Pulseiras de identificação com QR code para idosos, crianças, neurodivergentes, pets e
+              esportistas.
               Cadastre informações de emergência e ajude quem você ama a voltar para casa com
               segurança.
             </p>

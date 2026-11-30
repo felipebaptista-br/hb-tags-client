@@ -17,6 +17,11 @@ const faqs = [
       "Cada pulseira tem um QR code exclusivo. Ao receber a sua, basta escanear o código e cadastrar as informações de quem vai usá-la. Depois disso, qualquer pessoa que escanear o mesmo QR será levada para a página com os dados que você cadastrou.",
   },
   {
+    question: "As informações podem ser alteradas?",
+    answer:
+      "Sim. As informações podem ser alteradas a qualquer momento pelo administrador da pulseira.",
+  },
+  {
     question: "Preciso pagar mensalidade ou instalar um aplicativo?",
     answer:
       "Não. A HB Tags não exige mensalidade nem aplicativo. O cadastro e a consulta das informações são feitos pelo navegador ao escanear o QR code.",
@@ -27,14 +32,19 @@ const faqs = [
       "Você pode cadastrar nome, telefone de emergência e informações importantes, como alergias, tipo sanguíneo ou condições de saúde. Esses dados ficam na página vinculada ao QR code da pulseira.",
   },
   {
+    question: "Quais tamanhos existem?",
+    answer:
+      "A Pulseira Padrão tem dois tamanhos: adulto e infantil, ambos ajustáveis. A Premium é ajustável com fecho de encaixe.",
+  },
+  {
     question: "A pulseira pode molhar?",
     answer:
-      "A Pulseira Padrão é resistente à água e foi pensada para o uso diário. Como a Premium é feita em couro, recomendamos evitar imersões e contato prolongado com água para preservar o material.",
+      "Sim. A Pulseira Padrão em PVC emborrachado e a Premium em silicone com placa de aço foram pensadas para o uso diário e resistem ao contato com água no dia a dia.",
   },
   {
     question: "Qual é a diferença entre a Padrão e a Premium?",
     answer:
-      "As duas cumprem a mesma função de identificação. A Premium tem acabamento em couro, QR code exclusivo e acompanha uma caixa especial para presente.",
+      "As duas cumprem a mesma função de identificação. A Premium tem pulseira de silicone preto ajustável, placa exclusiva em aço inoxidável com QR code e acompanha uma caixa especial para presente.",
   },
   {
     question: "O que acontece quando alguém escaneia o QR code?",

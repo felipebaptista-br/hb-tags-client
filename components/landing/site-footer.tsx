@@ -9,6 +9,7 @@ const columns = [
     links: [
       { href: "#pedido", label: "Pulseira Padrão" },
       { href: "#premium", label: "Pulseira Premium" },
+      { href: "#tag-pet", label: "Tag Pet" },
       { href: "#pedido", label: "Fazer pedido" },
     ],
   },
@@ -17,7 +18,7 @@ const columns = [
     links: [
       { href: "#quem-somos", label: "Quem somos" },
       { href: "#como-funciona", label: "Como funciona" },
-      { href: "#para-quem", label: "Materiais" },
+      { href: "#especificacoes", label: "Especificações" },
       { href: "#", label: "Blog" },
     ],
   },
@@ -40,8 +41,8 @@ export default function SiteFooter(): React.JSX.Element {
         <div className="flex flex-col gap-4">
           <Image src={HBLogo} alt="HB Tags" width={64} height={64} className="h-12 w-auto" />
           <p className="max-w-xs text-sm leading-relaxed text-brand-foreground/75">
-            Pulseiras de identificação com QR code que ajudam idosos, crianças, pets e esportistas a
-            encontrar o caminho de volta.
+            Pulseiras de identificação com QR code que ajudam idosos, crianças, neurodivergentes,
+            pets e esportistas a encontrar o caminho de volta.
           </p>
         </div>
 
