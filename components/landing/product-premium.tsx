@@ -53,11 +53,12 @@ export default function ProductPremium(): React.JSX.Element {
           </ul>
           <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
             <PresaleCta
+              product="premium"
               label="Conhecer a Premium"
               showHint
-              hint="Em breve na pré-venda"
+              hint="Fale conosco no WhatsApp"
               hintClassName="text-brand-foreground/65"
-              className="h-12 rounded-full bg-brand-accent/70 px-6 text-brand-foreground"
+              className="h-12 rounded-full bg-brand-accent px-6 text-brand-foreground hover:bg-brand-accent/90"
             />
             <div>
               <p className="text-[10px] tracking-[0.16em] text-brand-foreground/70 uppercase">

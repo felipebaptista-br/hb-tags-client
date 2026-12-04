@@ -67,10 +67,11 @@ export default function ProductPet(): React.JSX.Element {
             </ul>
             <div className="mt-2">
               <PresaleCta
+                product="pet"
                 label="Quero a Tag Pet"
                 showHint
-                hint="Em breve na pré-venda"
-                className="h-12 rounded-full bg-brand/70 px-8 text-brand-foreground"
+                hint="Fale conosco no WhatsApp"
+                className="h-12 rounded-full bg-brand px-8 text-brand-foreground hover:bg-brand-accent"
               />
             </div>
           </div>

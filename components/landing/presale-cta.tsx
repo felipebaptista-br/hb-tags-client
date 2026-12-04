@@ -2,7 +2,13 @@
 
 import React from "react"
 import { Button } from "@/components/ui/button"
-import { PRESALE_AVAILABLE, PRESALE_HINT } from "@/lib/presale"
+import {
+  PRESALE_AVAILABLE,
+  PRESALE_HINT,
+  PRESALE_WHATSAPP_MESSAGES,
+  presaleWhatsAppHref,
+  type PresaleProductKey,
+} from "@/lib/presale"
 import { cn } from "cn"
 
 export default function PresaleCta({
@@ -12,7 +18,8 @@ export default function PresaleCta({
   showHint = false,
   hint = PRESALE_HINT,
   hintClassName,
-  unavailableLabel = "Em breve",
+  product,
+  unavailableLabel = "Pré-venda",
 }: {
   href?: string
   label: string
@@ -20,6 +27,8 @@ export default function PresaleCta({
   showHint?: boolean
   hint?: string
   hintClassName?: string
+  /** Required for WhatsApp pré-venda when checkout is off. */
+  product?: PresaleProductKey
   unavailableLabel?: string
 }): React.JSX.Element {
   if (PRESALE_AVAILABLE) {
@@ -37,15 +46,18 @@ export default function PresaleCta({
     )
   }
 
+  const message = product ? PRESALE_WHATSAPP_MESSAGES[product] : PRESALE_WHATSAPP_MESSAGES.standard
+  const whatsappHref = presaleWhatsAppHref(message)
+
   return (
     <div className="inline-flex flex-col gap-1.5">
       <Button
-        type="button"
-        disabled
-        aria-disabled
-        title={hint}
+        nativeButton={false}
+        render={
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" />
+        }
         className={cn(
-          "h-12 cursor-not-allowed rounded-full bg-brand-accent/70 px-6 text-brand-foreground opacity-100 disabled:opacity-100",
+          "h-12 rounded-full bg-brand-accent px-6 text-brand-foreground hover:bg-brand-accent/90",
           className,
         )}
       >

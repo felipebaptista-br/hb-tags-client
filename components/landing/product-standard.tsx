@@ -60,10 +60,11 @@ export default function ProductStandard(): React.JSX.Element {
             </ul>
             <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
               <PresaleCta
+                product="standard"
                 label="Fazer pedido"
                 showHint
-                hint="Em breve na pré-venda"
-                className="h-12 rounded-full bg-brand/70 px-8 text-brand-foreground"
+                hint="Fale conosco no WhatsApp"
+                className="h-12 rounded-full bg-brand px-8 text-brand-foreground hover:bg-brand-accent"
               />
               <p className="text-sm font-medium text-brand">
                 valor único <span className="text-lg font-bold">R$ 69,90</span>

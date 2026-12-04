@@ -48,10 +48,10 @@ Flags em `lib/presale.ts`:
 
 Enquanto `PRESALE_AVAILABLE === false`:
 
-- **Em breve** só nos CTAs de **compra** (Padrão, Premium, Tag Pet) via `PresaleCta`.
+- CTAs de **compra** (Padrão, Premium, Tag Pet) via `PresaleCta` abrem WhatsApp (pré-venda).
 - Hero / header / FAQ / footer “Fazer pedido” (e equivalentes) **navegam** para `#pedido` — não desabilitar.
 
-Newsletter desabilitada mostra “Em breve” no botão do form.
+Enquanto `NEWSLETTER_AVAILABLE === false`, a seção newsletter mostra CTA **Falar no WhatsApp** (mesmo número / `presaleWhatsAppHref`), não formulário “Em breve”.
 
 ## Animações (`Reveal`)
 
