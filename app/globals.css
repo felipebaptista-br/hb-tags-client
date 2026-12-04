@@ -142,3 +142,24 @@
     @apply font-sans;
   }
 }
+
+@keyframes trust-marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-trust-marquee {
+  animation: trust-marquee-right 50s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-trust-marquee {
+    animation: none;
+    transform: translateX(0);
+  }
+}

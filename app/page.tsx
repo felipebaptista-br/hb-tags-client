@@ -21,9 +21,7 @@ export default function Home(): React.JSX.Element {
       <SiteHeader />
       <main>
         <Hero />
-        <Reveal>
-          <TrustBar />
-        </Reveal>
+        <TrustBar />
         <Reveal>
           <Audiences />
         </Reveal>

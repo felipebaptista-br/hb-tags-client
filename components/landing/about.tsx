@@ -7,11 +7,11 @@ export default function About(): React.JSX.Element {
     <section id="quem-somos" className="scroll-mt-24">
       <div className="grid lg:grid-cols-2">
         <Image
-          src="/landing/about-kitchen.jpg"
+          src="/landing/about-kitchen-new.jpeg"
           alt="Avó e neta juntas na cozinha"
           width={960}
           height={720}
-          className="aspect-[4/3] h-full w-full object-cover lg:aspect-auto lg:min-h-[28rem]"
+          className="aspect-4/3 h-full w-full object-cover lg:aspect-auto lg:min-h-112"
         />
         <div className="flex flex-col justify-center gap-5 bg-blush px-6 py-12 sm:px-10 lg:px-14">
           <Image src={HBLogo} alt="HB Tags" width={56} height={56} className="h-12" />

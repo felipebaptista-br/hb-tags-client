@@ -20,6 +20,7 @@ import {
   buildActivateFormSchema,
   fieldGroupLabel,
   groupFields,
+  normalizeCategoryFields,
   profileDataFromValues,
   type ActivateFormValues,
 } from "@/lib/profile-form"
@@ -61,7 +62,10 @@ export default function ActivateForm({
     () => categories.find((category) => category.slug === selectedSlug) ?? null,
     [categories, selectedSlug],
   )
-  const schemaFields = selectedCategory?.fields_schema?.fields ?? emptyFields
+  const schemaFields = useMemo(
+    () => normalizeCategoryFields(selectedCategory?.fields_schema?.fields ?? emptyFields),
+    [selectedCategory],
+  )
   const fieldsRef = useRef(schemaFields)
   fieldsRef.current = schemaFields
   const grouped = useMemo(() => groupFields(schemaFields), [schemaFields])
@@ -74,8 +78,9 @@ export default function ActivateForm({
   const isSubmitting = form.formState.isSubmitting
 
   function selectCategory(next: string): void {
-    const nextFields =
-      categories.find((category) => category.slug === next)?.fields_schema?.fields ?? emptyFields
+    const nextFields = normalizeCategoryFields(
+      categories.find((category) => category.slug === next)?.fields_schema?.fields ?? emptyFields,
+    )
     form.reset(buildActivateDefaults(nextFields, next))
     setSelectedSlug(next)
   }

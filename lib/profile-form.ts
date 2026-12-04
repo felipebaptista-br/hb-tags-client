@@ -8,10 +8,90 @@ import type {
 
 export const fieldGroupLabel: Record<FieldGroup, string> = {
   identity: "Identidade",
-  extra: "Informações extras",
+  extra: "Informações Adicionais",
   health: "Saúde",
   contacts: "Contatos",
   instructions: "Instruções",
+}
+
+const HIDDEN_FIELD_KEYS = new Set([
+  "identity.photo_url",
+  "identity.language",
+  "identity.age_range",
+])
+
+const PACEMAKER_OPTION = {
+  value: "has_pacemaker",
+  label: "Tem marca-passo",
+} as const
+
+const BR_DATE_RE = /^(\d{2})\/(\d{2})\/(\d{4})$/
+
+/** Hotfix: adjust API schema before render/validate until backend catches up. */
+export function normalizeCategoryFields(fields: CategoryField[]): CategoryField[] {
+  return fields
+    .filter((field) => field.type !== "image" && !HIDDEN_FIELD_KEYS.has(field.key))
+    .map((field) => {
+      let next: CategoryField = field
+
+      if (field.key === "health.allergies") {
+        next = { ...next, required: false }
+      }
+
+      if (field.key === "health.critical_alerts" && field.type === "enum_multi") {
+        const options = field.options ?? []
+        const hasPacemaker = options.some((option) => option.value === PACEMAKER_OPTION.value)
+        next = {
+          ...next,
+          options: hasPacemaker ? options : [...options, { ...PACEMAKER_OPTION }],
+        }
+      }
+
+      return next
+    })
+}
+
+export function formatIsoDateToBr(value: string): string {
+  const trimmed = value.trim()
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!isoMatch) {
+    return trimmed
+  }
+  return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`
+}
+
+export function parseBrDateToIso(value: string): string | null {
+  const match = value.trim().match(BR_DATE_RE)
+  if (!match) {
+    return null
+  }
+  const day = Number(match[1])
+  const month = Number(match[2])
+  const year = Number(match[3])
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null
+  }
+  return `${String(year).padStart(4, "0")}-${match[2]}-${match[1]}`
+}
+
+export function maskBrDateInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 8)
+  if (digits.length <= 2) {
+    return digits
+  }
+  if (digits.length <= 4) {
+    return `${digits.slice(0, 2)}/${digits.slice(2)}`
+  }
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`
+}
+
+function isValidBrDateString(value: string): boolean {
+  return parseBrDateToIso(value) !== null
 }
 
 export const fieldGroupOrder: FieldGroup[] = [
@@ -85,7 +165,20 @@ function fieldValueSchema(field: CategoryField): z.ZodType {
       return z.union([z.literal(""), schema.url("Informe uma URL válida.")])
     }
     case "date": {
-      return optionalString(z.string(), field.required)
+      if (field.required) {
+        return z
+          .string()
+          .trim()
+          .min(1, "Campo obrigatório.")
+          .refine(isValidBrDateString, "Informe a data no formato DD/MM/AAAA.")
+      }
+      return z
+        .string()
+        .trim()
+        .refine(
+          (value) => value === "" || isValidBrDateString(value),
+          "Informe a data no formato DD/MM/AAAA.",
+        )
     }
     case "bool": {
       return z.boolean()
@@ -275,6 +368,20 @@ export function profileDataFromValues(
       continue
     }
     if (isEmptyValue(value) && !field.required) {
+      continue
+    }
+    if (field.type === "date" && typeof value === "string") {
+      const trimmed = value.trim()
+      if (!trimmed) {
+        continue
+      }
+      const iso =
+        parseBrDateToIso(trimmed) ??
+        (/^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : null)
+      if (!iso) {
+        continue
+      }
+      setNestedValue(result, field.key, iso)
       continue
     }
     if (field.type === "text_list" && Array.isArray(value)) {

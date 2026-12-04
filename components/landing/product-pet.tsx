@@ -30,17 +30,23 @@ export default function ProductPet(): React.JSX.Element {
         </div>
 
         <div className="overflow-hidden rounded-[2rem] bg-background shadow-sm ring-1 ring-brand/10 lg:grid lg:grid-cols-2">
-          <div className="relative flex items-center justify-center bg-blush-muted p-8 sm:p-12">
-            <span className="absolute top-5 left-5 rounded-full bg-background px-3 py-1 text-xs font-medium text-brand">
-              Em breve
-            </span>
-            <Image
-              src="/landing/product-pet.jpg"
-              alt="Tag Pet HB Tags em formato de osso"
-              width={520}
-              height={520}
-              className="w-full max-w-sm rounded-3xl object-cover"
-            />
+          <div className="relative flex items-center justify-center bg-cream p-8 sm:p-12">
+            <div className="relative w-full max-w-sm">
+              <span className="absolute -top-3 left-3 z-20 rounded-full bg-background px-3 py-1 text-xs font-medium text-brand shadow-sm ring-1 ring-brand/10">
+                Em breve
+              </span>
+              <div className="rounded-3xl bg-background p-4 shadow-sm ring-1 ring-brand/10 sm:p-5">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-white">
+                  <Image
+                    src="/assets/tag-pet.png"
+                    alt="Tag Pet HB Tags em formato de osso"
+                    fill
+                    sizes="(max-width: 640px) 100vw, 24rem"
+                    className="object-contain"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
           <div className="flex flex-col justify-center gap-5 p-8 sm:p-10">
             <p className="text-xs font-semibold tracking-[0.16em] text-brand uppercase">Tag Pet</p>

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { formatIsoDateToBr, maskBrDateInput } from "@/lib/profile-form"
 import type { CategoryField } from "@/types/tags"
 
 const inputClassName = "h-11 rounded-full bg-background px-4"
@@ -115,22 +116,36 @@ export default function ProfileField({
         <Controller
           name={name}
           control={control}
-          render={({ field: formField, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <ProfileFieldLabel htmlFor={name} label={field.label} required={field.required} />
-              {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-              <Input
-                {...formField}
-                value={formField.value ?? ""}
-                id={name}
-                type="date"
-                disabled={disabled}
-                aria-invalid={fieldState.invalid}
-                className={inputClassName}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field: formField, fieldState }) => {
+            const rawValue = String(formField.value ?? "")
+            const displayValue = rawValue.includes("-")
+              ? formatIsoDateToBr(rawValue)
+              : rawValue
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <ProfileFieldLabel htmlFor={name} label={field.label} required={field.required} />
+                <p className="text-xs text-muted-foreground">
+                  {field.hint ?? "Digite a data no formato DD/MM/AAAA."}
+                </p>
+                <Input
+                  value={displayValue}
+                  id={name}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="bday"
+                  placeholder="DD/MM/AAAA"
+                  disabled={disabled}
+                  aria-invalid={fieldState.invalid}
+                  className={inputClassName}
+                  onBlur={formField.onBlur}
+                  onChange={(event) => {
+                    formField.onChange(maskBrDateInput(event.target.value))
+                  }}
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )
+          }}
         />
       )
     case "bool":

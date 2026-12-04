@@ -18,11 +18,11 @@ export default function ProductPremium(): React.JSX.Element {
         <div className="relative flex justify-center">
           <div className="relative w-full max-w-md rotate-[-4deg] overflow-hidden rounded-[1.75rem] bg-cream shadow-2xl">
             <Image
-              src="/landing/premium-product.jpg"
+              src="/assets/pulseira-premium.JPG"
               alt="Pulseira Premium de silicone preto com placa de aço HB Tags"
               width={640}
               height={640}
-              className="aspect-square w-full object-cover"
+              className="aspect-square w-full object-contain"
             />
             <span className="absolute right-4 bottom-4 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold tracking-wide text-white uppercase backdrop-blur-sm">
               Silicone

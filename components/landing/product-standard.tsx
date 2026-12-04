@@ -1,7 +1,7 @@
 import React from "react"
-import Image from "next/image"
 import { CheckIcon } from "lucide-react"
 import PresaleCta from "@/components/landing/presale-cta"
+import ProductStandardCarousel from "@/components/landing/product-standard-carousel"
 
 const features = [
   "QR code exclusivo",
@@ -31,17 +31,13 @@ export default function ProductStandard(): React.JSX.Element {
         </div>
 
         <div className="overflow-hidden rounded-[2rem] bg-background shadow-sm ring-1 ring-brand/10 lg:grid lg:grid-cols-2">
-          <div className="relative flex items-center justify-center bg-blush-muted p-8 sm:p-12">
-            <span className="absolute top-5 left-5 rounded-full bg-background px-3 py-1 text-xs font-medium text-brand">
-              Valor único
-            </span>
-            <Image
-              src="/landing/standard-product.jpg"
-              alt="Pulseira HB Tags Padrão vermelha de PVC"
-              width={520}
-              height={520}
-              className="w-full max-w-sm rounded-3xl object-cover"
-            />
+          <div className="relative flex items-center justify-center bg-cream p-8 sm:p-12">
+            <div className="relative w-full max-w-sm">
+              <span className="absolute -top-3 left-3 z-20 rounded-full bg-background px-3 py-1 text-xs font-medium text-brand shadow-sm ring-1 ring-brand/10">
+                Valor único
+              </span>
+              <ProductStandardCarousel />
+            </div>
           </div>
           <div className="flex flex-col justify-center gap-5 p-8 sm:p-10">
             <p className="text-xs font-semibold tracking-[0.16em] text-brand uppercase">
@@ -70,7 +66,7 @@ export default function ProductStandard(): React.JSX.Element {
                 className="h-12 rounded-full bg-brand/70 px-8 text-brand-foreground"
               />
               <p className="text-sm font-medium text-brand">
-                valor único <span className="text-lg font-bold">R$ 59,90</span>
+                valor único <span className="text-lg font-bold">R$ 69,90</span>
               </p>
             </div>
           </div>
