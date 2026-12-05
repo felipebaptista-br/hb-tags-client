@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, FormProvider, useForm } from "react-hook-form"
+import { ListFilterIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import {
@@ -25,18 +26,13 @@ import {
   type ActivateFormValues,
 } from "@/lib/profile-form"
 import PostMyTagActivate from "@/services/tags/POST-me-tag-activate"
+import { getCategoryLabel } from "@/lib/category-labels"
 import type { Category, CategoryField } from "@/types/tags"
 
 const emptyFields: CategoryField[] = []
 
-const categoryLabelBySlug: Record<string, string> = {
-  pet: "Pet",
-  elderly: "Idosos",
-  neurodivergent: "Neurodivergentes",
-}
-
 function categoryLabel(category: Category): string {
-  return categoryLabelBySlug[category.slug] ?? category.name
+  return getCategoryLabel(category.slug, category.name)
 }
 
 function labelForSlug(slug: string, categories: Category[]): string {
@@ -44,7 +40,7 @@ function labelForSlug(slug: string, categories: Category[]): string {
   if (category) {
     return categoryLabel(category)
   }
-  return categoryLabelBySlug[slug] ?? slug
+  return getCategoryLabel(slug)
 }
 
 export default function ActivateForm({
@@ -110,7 +106,7 @@ export default function ActivateForm({
   return (
     <FormProvider {...form}>
       <form
-        className="flex flex-col gap-8 pb-28"
+        className="flex flex-col gap-8 pb-8"
         onSubmit={form.handleSubmit(onSubmit)}
         noValidate
       >
@@ -129,34 +125,45 @@ export default function ActivateForm({
             control={form.control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="activate-category">
-                  Categoria
-                  <RequiredMark />
-                </FieldLabel>
-                <Select
-                  value={field.value || null}
-                  disabled={isSubmitting}
-                  onValueChange={(value) => {
-                    selectCategory(value ?? "")
-                  }}
+                <FieldLabel
+                  htmlFor="activate-category"
+                  className="inline-flex items-center gap-1.5"
                 >
-                  <SelectTrigger
-                    id="activate-category"
-                    className="h-11 w-full rounded-full bg-background px-4"
-                    aria-invalid={fieldState.invalid}
+                  <ListFilterIcon className="size-3.5 text-muted-foreground" aria-hidden />
+                  <span className="inline-flex items-center gap-1">
+                    Categoria
+                    <RequiredMark />
+                  </span>
+                </FieldLabel>
+                <div className="relative">
+                  <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-muted-foreground">
+                    <ListFilterIcon className="size-4" aria-hidden />
+                  </span>
+                  <Select
+                    value={field.value || null}
+                    disabled={isSubmitting}
+                    onValueChange={(value) => {
+                      selectCategory(value ?? "")
+                    }}
                   >
-                    <SelectValue placeholder="Escolha a categoria">
-                      {field.value ? labelForSlug(field.value, categories) : null}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.slug}>
-                        {categoryLabel(category)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                    <SelectTrigger
+                      id="activate-category"
+                      className="h-11 w-full rounded-2xl border-input bg-background pr-4 pl-10 text-sm data-[size=default]:h-11"
+                      aria-invalid={fieldState.invalid}
+                    >
+                      <SelectValue placeholder="Escolha a categoria">
+                        {field.value ? labelForSlug(field.value, categories) : null}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={category.slug}>
+                          {categoryLabel(category)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )}
@@ -164,7 +171,7 @@ export default function ActivateForm({
         </FieldGroup>
 
         {selectedCategory && schemaFields.length === 0 ? (
-          <p className="rounded-3xl bg-background px-5 py-4 text-sm text-muted-foreground">
+          <p className="rounded-2xl bg-background px-5 py-4 text-sm text-muted-foreground">
             Esta categoria não tem campos de perfil. Você ainda pode ativar a pulseira.
           </p>
         ) : null}
@@ -182,17 +189,15 @@ export default function ActivateForm({
 
         {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
 
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-foreground/5 bg-cream/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
-          <div className="mx-auto max-w-2xl px-4 pt-3">
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="h-11 w-full rounded-full bg-brand-accent text-brand-foreground hover:bg-brand-accent/90"
-            >
-              {isSubmitting ? <Spinner /> : null}
-              Ativar pulseira
-            </Button>
-          </div>
+        <div className="sticky bottom-0 z-30 -mx-4 border-t border-foreground/5 bg-cream/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-11 w-full rounded-2xl bg-brand-accent text-brand-foreground hover:bg-brand-accent/90"
+          >
+            {isSubmitting ? <Spinner /> : null}
+            Ativar pulseira
+          </Button>
         </div>
       </form>
     </FormProvider>

@@ -208,10 +208,17 @@ export function buildProfileDisplay(
   const safeProfile = profile ?? {}
   const safeFields = fields ?? []
 
-  const displayNameRaw = getNestedValue(safeProfile, "identity.display_name")
-  const displayName =
-    typeof displayNameRaw === "string" && displayNameRaw.trim()
-      ? displayNameRaw.trim()
+  const fullNameRaw = getNestedValue(safeProfile, "identity.full_name")
+  const nickNameRaw = getNestedValue(safeProfile, "identity.display_name")
+  const fullName =
+    typeof fullNameRaw === "string" && fullNameRaw.trim() ? fullNameRaw.trim() : null
+  const nickName =
+    typeof nickNameRaw === "string" && nickNameRaw.trim() ? nickNameRaw.trim() : null
+  const displayName = fullName ?? nickName
+  const titleFieldKey = fullName
+    ? "identity.full_name"
+    : nickName
+      ? "identity.display_name"
       : null
 
   const photoRaw = getNestedValue(safeProfile, "identity.photo_url")
@@ -223,7 +230,7 @@ export function buildProfileDisplay(
     const groupFields = safeFields.filter((field) => field.group === group)
     const items: ProfileDisplayItem[] = []
     for (const field of groupFields) {
-      if (field.key === "identity.display_name" || field.key === "identity.photo_url") {
+      if (field.key === "identity.photo_url" || field.key === titleFieldKey) {
         continue
       }
       const item = itemFromField(field, getNestedValue(safeProfile, field.key))
@@ -243,7 +250,7 @@ export function buildProfileDisplay(
   if (safeFields.length === 0) {
     const fallbackItems: ProfileDisplayItem[] = []
     for (const [key, value] of Object.entries(safeProfile)) {
-      collectFallback(fallbackItems, key, value)
+      collectFallback(fallbackItems, key, value, titleFieldKey)
     }
     if (fallbackItems.length > 0) {
       sections.push({
@@ -261,16 +268,21 @@ function collectFallback(
   items: ProfileDisplayItem[],
   key: string,
   value: JsonValue,
+  titleFieldKey: string | null,
 ): void {
   if (key === "identity" || key === "visibility") {
     if (value !== null && typeof value === "object" && !Array.isArray(value)) {
       for (const [childKey, child] of Object.entries(value)) {
-        if (childKey === "display_name" || childKey === "photo_url") {
+        const nestedKey = `${key}.${childKey}`
+        if (childKey === "photo_url" || nestedKey === titleFieldKey) {
           continue
         }
-        collectFallback(items, `${key}.${childKey}`, child)
+        collectFallback(items, nestedKey, child, titleFieldKey)
       }
     }
+    return
+  }
+  if (key === titleFieldKey) {
     return
   }
   if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
@@ -294,6 +306,6 @@ function collectFallback(
     return
   }
   for (const [childKey, child] of Object.entries(value)) {
-    collectFallback(items, `${key}.${childKey}`, child)
+    collectFallback(items, `${key}.${childKey}`, child, titleFieldKey)
   }
 }

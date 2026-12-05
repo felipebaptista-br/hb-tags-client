@@ -1,4 +1,11 @@
-export const knownCategorySlugs = ["pet", "elderly", "neurodivergent"] as const
+export const knownCategorySlugs = [
+  "adult",
+  "elderly",
+  "athlete",
+  "child",
+  "neurodivergent",
+  "pet",
+] as const
 
 export type TagStatus = "GENERATED" | "ACTIVATED" | "LOST" | "SUSPENDED"
 

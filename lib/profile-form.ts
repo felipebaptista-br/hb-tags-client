@@ -20,34 +20,17 @@ const HIDDEN_FIELD_KEYS = new Set([
   "identity.age_range",
 ])
 
-const PACEMAKER_OPTION = {
-  value: "has_pacemaker",
-  label: "Tem marca-passo",
-} as const
-
 const BR_DATE_RE = /^(\d{2})\/(\d{2})\/(\d{4})$/
 
-/** Hotfix: adjust API schema before render/validate until backend catches up. */
+/** Defensive normalize: hide legacy image/language/age fields; keep allergies optional. Pacemaker comes only from API schema. */
 export function normalizeCategoryFields(fields: CategoryField[]): CategoryField[] {
   return fields
     .filter((field) => field.type !== "image" && !HIDDEN_FIELD_KEYS.has(field.key))
     .map((field) => {
-      let next: CategoryField = field
-
       if (field.key === "health.allergies") {
-        next = { ...next, required: false }
+        return { ...field, required: false }
       }
-
-      if (field.key === "health.critical_alerts" && field.type === "enum_multi") {
-        const options = field.options ?? []
-        const hasPacemaker = options.some((option) => option.value === PACEMAKER_OPTION.value)
-        next = {
-          ...next,
-          options: hasPacemaker ? options : [...options, { ...PACEMAKER_OPTION }],
-        }
-      }
-
-      return next
+      return field
     })
 }
 

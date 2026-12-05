@@ -8,7 +8,19 @@ import {
   type Control,
   type FieldValues,
 } from "react-hook-form"
-import { PlusIcon, Trash2Icon } from "lucide-react"
+import {
+  AlignLeftIcon,
+  CalendarDaysIcon,
+  ListChecksIcon,
+  ListFilterIcon,
+  ListIcon,
+  PhoneIcon,
+  PillIcon,
+  PlusIcon,
+  Trash2Icon,
+  TypeIcon,
+  UserIcon,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -23,14 +35,23 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { formatIsoDateToBr, maskBrDateInput } from "@/lib/profile-form"
-import type { CategoryField } from "@/types/tags"
+import type { CategoryField, FieldType } from "@/types/tags"
 
-const inputClassName = "h-11 rounded-full bg-background px-4"
-const textareaClassName = "min-h-24 rounded-3xl bg-background px-4 py-3"
+const inputWithIconClassName =
+  "h-11 w-full rounded-2xl border-input bg-background py-2 pr-4 pl-10 text-sm"
+const textareaClassName =
+  "min-h-24 w-full rounded-2xl border-input bg-background px-4 py-3 pl-10 text-sm"
+const selectTriggerClassName =
+  "h-11 w-full rounded-2xl border-input bg-background pr-4 pl-10 text-sm data-[size=default]:h-11"
+const panelClassName = "rounded-2xl bg-background"
+const addButtonClassName =
+  "h-11 w-full rounded-2xl border border-dashed border-border/80"
+const removeBlockButtonClassName = "h-11 w-full rounded-2xl"
+const removeIconButtonClassName = "size-11 shrink-0 rounded-2xl"
 
 export function RequiredMark(): React.JSX.Element {
   return (
-    <span className="text-destructive" aria-hidden="true">
+    <span className="font-semibold text-destructive" aria-hidden="true">
       *
     </span>
   )
@@ -40,17 +61,105 @@ function ProfileFieldLabel({
   htmlFor,
   label,
   required,
+  icon,
 }: {
   htmlFor?: string
   label: string
   required?: boolean
+  icon?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <FieldLabel htmlFor={htmlFor}>
-      {label}
-      {required ? <RequiredMark /> : null}
+    <FieldLabel htmlFor={htmlFor} className="inline-flex items-center gap-1.5">
+      {icon}
+      <span className="inline-flex items-center gap-1">
+        {label}
+        {required ? <RequiredMark /> : null}
+      </span>
     </FieldLabel>
   )
+}
+
+function iconForField(field: Pick<CategoryField, "type" | "key">): React.ReactNode {
+  const key = field.key.toLowerCase()
+  if (key.includes("phone")) {
+    return <PhoneIcon className="size-3.5 text-muted-foreground" aria-hidden />
+  }
+  if (key.includes("name")) {
+    return <UserIcon className="size-3.5 text-muted-foreground" aria-hidden />
+  }
+  switch (field.type as FieldType) {
+    case "date":
+      return <CalendarDaysIcon className="size-3.5 text-muted-foreground" aria-hidden />
+    case "enum":
+      return <ListFilterIcon className="size-3.5 text-muted-foreground" aria-hidden />
+    case "enum_multi":
+      return <ListChecksIcon className="size-3.5 text-muted-foreground" aria-hidden />
+    case "textarea":
+      return <AlignLeftIcon className="size-3.5 text-muted-foreground" aria-hidden />
+    case "text_list":
+      return <ListIcon className="size-3.5 text-muted-foreground" aria-hidden />
+    case "contacts":
+      return <PhoneIcon className="size-3.5 text-muted-foreground" aria-hidden />
+    case "medications":
+      return <PillIcon className="size-3.5 text-muted-foreground" aria-hidden />
+    default:
+      return <TypeIcon className="size-3.5 text-muted-foreground" aria-hidden />
+  }
+}
+
+function FieldControl({
+  icon,
+  children,
+  className,
+}: {
+  icon: React.ReactNode
+  children: React.ReactNode
+  className?: string
+}): React.JSX.Element {
+  return (
+    <div className={className ? `relative ${className}` : "relative"}>
+      <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-muted-foreground">
+        {icon}
+      </span>
+      {children}
+    </div>
+  )
+}
+
+function controlIcon(type: "user" | "phone" | "calendar" | "list" | "pill" | "type" | "filter" | "align"): React.ReactNode {
+  const className = "size-4"
+  switch (type) {
+    case "user":
+      return <UserIcon className={className} aria-hidden />
+    case "phone":
+      return <PhoneIcon className={className} aria-hidden />
+    case "calendar":
+      return <CalendarDaysIcon className={className} aria-hidden />
+    case "list":
+      return <ListIcon className={className} aria-hidden />
+    case "pill":
+      return <PillIcon className={className} aria-hidden />
+    case "filter":
+      return <ListFilterIcon className={className} aria-hidden />
+    case "align":
+      return <AlignLeftIcon className={className} aria-hidden />
+    default:
+      return <TypeIcon className={className} aria-hidden />
+  }
+}
+
+function textControlIcon(key: string): React.ReactNode {
+  const lower = key.toLowerCase()
+  if (lower.includes("phone")) {
+    return controlIcon("phone")
+  }
+  if (lower.includes("name")) {
+    return controlIcon("user")
+  }
+  if (lower.includes("birth") || lower.includes("date")) {
+    return controlIcon("calendar")
+  }
+  return controlIcon("type")
 }
 
 export default function ProfileField({
@@ -62,6 +171,7 @@ export default function ProfileField({
 }): React.JSX.Element {
   const { control } = useFormContext()
   const name = `profile.${field.key}`
+  const labelIcon = iconForField(field)
 
   switch (field.type) {
     case "textarea":
@@ -71,16 +181,26 @@ export default function ProfileField({
           control={control}
           render={({ field: formField, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <ProfileFieldLabel htmlFor={name} label={field.label} required={field.required} />
-              {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-              <Textarea
-                {...formField}
-                value={formField.value ?? ""}
-                id={name}
-                disabled={disabled}
-                aria-invalid={fieldState.invalid}
-                className={textareaClassName}
+              <ProfileFieldLabel
+                htmlFor={name}
+                label={field.label}
+                required={field.required}
+                icon={labelIcon}
               />
+              {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+              <div className="relative">
+                <span className="pointer-events-none absolute top-3.5 left-3 z-10 text-muted-foreground">
+                  {controlIcon("align")}
+                </span>
+                <Textarea
+                  {...formField}
+                  value={formField.value ?? ""}
+                  id={name}
+                  disabled={disabled}
+                  aria-invalid={fieldState.invalid}
+                  className={textareaClassName}
+                />
+              </div>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
@@ -93,19 +213,26 @@ export default function ProfileField({
           control={control}
           render={({ field: formField, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <ProfileFieldLabel htmlFor={name} label={field.label} required={field.required} />
-              {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-              <Input
-                {...formField}
-                value={formField.value ?? ""}
-                id={name}
-                type="url"
-                inputMode="url"
-                placeholder="https://"
-                disabled={disabled}
-                aria-invalid={fieldState.invalid}
-                className={inputClassName}
+              <ProfileFieldLabel
+                htmlFor={name}
+                label={field.label}
+                required={field.required}
+                icon={labelIcon}
               />
+              {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+              <FieldControl icon={controlIcon("type")}>
+                <Input
+                  {...formField}
+                  value={formField.value ?? ""}
+                  id={name}
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://"
+                  disabled={disabled}
+                  aria-invalid={fieldState.invalid}
+                  className={inputWithIconClassName}
+                />
+              </FieldControl>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
@@ -123,25 +250,32 @@ export default function ProfileField({
               : rawValue
             return (
               <Field data-invalid={fieldState.invalid}>
-                <ProfileFieldLabel htmlFor={name} label={field.label} required={field.required} />
+                <ProfileFieldLabel
+                  htmlFor={name}
+                  label={field.label}
+                  required={field.required}
+                  icon={labelIcon}
+                />
                 <p className="text-xs text-muted-foreground">
                   {field.hint ?? "Digite a data no formato DD/MM/AAAA."}
                 </p>
-                <Input
-                  value={displayValue}
-                  id={name}
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="bday"
-                  placeholder="DD/MM/AAAA"
-                  disabled={disabled}
-                  aria-invalid={fieldState.invalid}
-                  className={inputClassName}
-                  onBlur={formField.onBlur}
-                  onChange={(event) => {
-                    formField.onChange(maskBrDateInput(event.target.value))
-                  }}
-                />
+                <FieldControl icon={controlIcon("calendar")}>
+                  <Input
+                    value={displayValue}
+                    id={name}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="bday"
+                    placeholder="DD/MM/AAAA"
+                    disabled={disabled}
+                    aria-invalid={fieldState.invalid}
+                    className={inputWithIconClassName}
+                    onBlur={formField.onBlur}
+                    onChange={(event) => {
+                      formField.onChange(maskBrDateInput(event.target.value))
+                    }}
+                  />
+                </FieldControl>
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )
@@ -155,9 +289,16 @@ export default function ProfileField({
           control={control}
           render={({ field: formField, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <div className="flex items-center justify-between gap-3 rounded-3xl bg-background px-4 py-3">
+              <div
+                className={`flex items-center justify-between gap-3 px-4 py-3 ${panelClassName}`}
+              >
                 <div className="flex flex-col gap-1">
-                  <ProfileFieldLabel htmlFor={name} label={field.label} required={field.required} />
+                  <ProfileFieldLabel
+                    htmlFor={name}
+                    label={field.label}
+                    required={field.required}
+                    icon={labelIcon}
+                  />
                   {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
                 </div>
                 <Switch
@@ -178,33 +319,45 @@ export default function ProfileField({
         <Controller
           name={name}
           control={control}
-          render={({ field: formField, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <ProfileFieldLabel htmlFor={name} label={field.label} required={field.required} />
-              {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-              <Select
-                value={formField.value || undefined}
-                onValueChange={formField.onChange}
-                disabled={disabled}
-              >
-                <SelectTrigger
-                  id={name}
-                  className="h-11 w-full rounded-full bg-background px-4"
-                  aria-invalid={fieldState.invalid}
-                >
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(field.options ?? []).map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field: formField, fieldState }) => {
+            const selectedLabel =
+              (field.options ?? []).find((option) => option.value === formField.value)?.label ??
+              null
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <ProfileFieldLabel
+                  htmlFor={name}
+                  label={field.label}
+                  required={field.required}
+                  icon={labelIcon}
+                />
+                {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+                <FieldControl icon={controlIcon("filter")}>
+                  <Select
+                    value={formField.value || null}
+                    onValueChange={formField.onChange}
+                    disabled={disabled}
+                  >
+                    <SelectTrigger
+                      id={name}
+                      className={selectTriggerClassName}
+                      aria-invalid={fieldState.invalid}
+                    >
+                      <SelectValue placeholder="Selecione">{selectedLabel}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(field.options ?? []).map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FieldControl>
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )
+          }}
         />
       )
     case "enum_multi":
@@ -216,13 +369,16 @@ export default function ProfileField({
             const selected = Array.isArray(formField.value) ? (formField.value as string[]) : []
             return (
               <Field data-invalid={fieldState.invalid}>
-                <ProfileFieldLabel label={field.label} required={field.required} />
+                <ProfileFieldLabel label={field.label} required={field.required} icon={labelIcon} />
                 {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-                <div className="flex flex-col gap-2 rounded-3xl bg-background p-4">
+                <div className={`flex flex-col gap-2 p-4 ${panelClassName}`}>
                   {(field.options ?? []).map((option) => {
                     const checked = selected.includes(option.value)
                     return (
-                      <label key={option.value} className="flex items-center gap-2 text-sm">
+                      <label
+                        key={option.value}
+                        className="flex cursor-pointer items-center gap-2 text-sm"
+                      >
                         <Checkbox
                           checked={checked}
                           disabled={disabled}
@@ -259,18 +415,25 @@ export default function ProfileField({
           control={control}
           render={({ field: formField, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <ProfileFieldLabel htmlFor={name} label={field.label} required={field.required} />
-              {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-              <Input
-                {...formField}
-                value={formField.value ?? ""}
-                id={name}
-                type="text"
-                maxLength={field.maxLength}
-                disabled={disabled}
-                aria-invalid={fieldState.invalid}
-                className={inputClassName}
+              <ProfileFieldLabel
+                htmlFor={name}
+                label={field.label}
+                required={field.required}
+                icon={labelIcon}
               />
+              {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+              <FieldControl icon={textControlIcon(field.key)}>
+                <Input
+                  {...formField}
+                  value={formField.value ?? ""}
+                  id={name}
+                  type="text"
+                  maxLength={field.maxLength}
+                  disabled={disabled}
+                  aria-invalid={fieldState.invalid}
+                  className={inputWithIconClassName}
+                />
+              </FieldControl>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
@@ -297,28 +460,34 @@ function TextListField({
         const items = Array.isArray(formField.value) ? (formField.value as string[]) : []
         return (
           <Field data-invalid={fieldState.invalid}>
-            <ProfileFieldLabel label={field.label} required={field.required} />
+            <ProfileFieldLabel
+              label={field.label}
+              required={field.required}
+              icon={iconForField(field)}
+            />
             {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
             <div className="flex flex-col gap-3">
               {items.map((item, index) => (
                 <div key={`${name}-${index}`} className="flex gap-2">
-                  <Input
-                    value={item ?? ""}
-                    disabled={disabled}
-                    className={inputClassName}
-                    placeholder="Item"
-                    onChange={(event) => {
-                      const next = [...items]
-                      next[index] = event.target.value
-                      formField.onChange(next)
-                    }}
-                  />
+                  <FieldControl icon={controlIcon("list")} className="min-w-0 flex-1">
+                    <Input
+                      value={item ?? ""}
+                      disabled={disabled}
+                      className={inputWithIconClassName}
+                      placeholder="Item"
+                      onChange={(event) => {
+                        const next = [...items]
+                        next[index] = event.target.value
+                        formField.onChange(next)
+                      }}
+                    />
+                  </FieldControl>
                   <Button
                     type="button"
-                    variant="outline"
-                    size="icon"
+                    variant="ghost"
+                    size="icon-lg"
                     disabled={disabled}
-                    className="size-11 shrink-0 rounded-full"
+                    className={removeIconButtonClassName}
                     onClick={() => formField.onChange(items.filter((_, current) => current !== index))}
                   >
                     <Trash2Icon />
@@ -327,9 +496,10 @@ function TextListField({
               ))}
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
+                size="lg"
                 disabled={disabled}
-                className="h-10 rounded-full"
+                className={addButtonClassName}
                 onClick={() => formField.onChange([...items, ""])}
               >
                 <PlusIcon />
@@ -358,25 +528,36 @@ function ContactsField({
   const { fields, append, remove } = useFieldArray({ control, name })
   return (
     <Field>
-      <ProfileFieldLabel label={field.label} required={field.required} />
+      <ProfileFieldLabel
+        label={field.label}
+        required={field.required}
+        icon={iconForField(field)}
+      />
       {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
       <div className="flex flex-col gap-4">
         {fields.map((item, index) => (
-          <div key={item.id} className="flex flex-col gap-3 rounded-3xl bg-background p-4">
+          <div key={item.id} className={`flex flex-col gap-3 p-4 ${panelClassName}`}>
             <Controller
               name={`${name}.${index}.name`}
               control={control}
               render={({ field: formField, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <ProfileFieldLabel htmlFor={`${name}.${index}.name`} label="Nome" required />
-                  <Input
-                    {...formField}
-                    value={formField.value ?? ""}
-                    id={`${name}.${index}.name`}
-                    disabled={disabled}
-                    aria-invalid={fieldState.invalid}
-                    className={inputClassName}
+                  <ProfileFieldLabel
+                    htmlFor={`${name}.${index}.name`}
+                    label="Nome"
+                    required
+                    icon={<UserIcon className="size-3.5 text-muted-foreground" aria-hidden />}
                   />
+                  <FieldControl icon={controlIcon("user")}>
+                    <Input
+                      {...formField}
+                      value={formField.value ?? ""}
+                      id={`${name}.${index}.name`}
+                      disabled={disabled}
+                      aria-invalid={fieldState.invalid}
+                      className={inputWithIconClassName}
+                    />
+                  </FieldControl>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -386,25 +567,32 @@ function ContactsField({
               control={control}
               render={({ field: formField, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <ProfileFieldLabel htmlFor={`${name}.${index}.phone`} label="Telefone" required />
-                  <Input
-                    {...formField}
-                    value={formField.value ?? ""}
-                    id={`${name}.${index}.phone`}
-                    type="tel"
-                    disabled={disabled}
-                    aria-invalid={fieldState.invalid}
-                    className={inputClassName}
+                  <ProfileFieldLabel
+                    htmlFor={`${name}.${index}.phone`}
+                    label="Telefone"
+                    required
+                    icon={<PhoneIcon className="size-3.5 text-muted-foreground" aria-hidden />}
                   />
+                  <FieldControl icon={controlIcon("phone")}>
+                    <Input
+                      {...formField}
+                      value={formField.value ?? ""}
+                      id={`${name}.${index}.phone`}
+                      type="tel"
+                      disabled={disabled}
+                      aria-invalid={fieldState.invalid}
+                      className={inputWithIconClassName}
+                    />
+                  </FieldControl>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
             />
             <Button
               type="button"
-              variant="outline"
+              variant="destructive"
               disabled={disabled || fields.length <= (field.minItems ?? 0)}
-              className="h-10 rounded-full"
+              className={removeBlockButtonClassName}
               onClick={() => remove(index)}
             >
               <Trash2Icon />
@@ -414,9 +602,10 @@ function ContactsField({
         ))}
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
+          size="lg"
           disabled={disabled}
-          className="h-10 rounded-full"
+          className={addButtonClassName}
           onClick={() => append({ name: "", phone: "" })}
         >
           <PlusIcon />
@@ -441,25 +630,36 @@ function MedicationsField({
   const { fields, append, remove } = useFieldArray({ control, name })
   return (
     <Field>
-      <ProfileFieldLabel label={field.label} required={field.required} />
+      <ProfileFieldLabel
+        label={field.label}
+        required={field.required}
+        icon={iconForField(field)}
+      />
       {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
       <div className="flex flex-col gap-4">
         {fields.map((item, index) => (
-          <div key={item.id} className="flex flex-col gap-3 rounded-3xl bg-background p-4">
+          <div key={item.id} className={`flex flex-col gap-3 p-4 ${panelClassName}`}>
             <Controller
               name={`${name}.${index}.name`}
               control={control}
               render={({ field: formField, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <ProfileFieldLabel htmlFor={`${name}.${index}.name`} label="Medicamento" required />
-                  <Input
-                    {...formField}
-                    value={formField.value ?? ""}
-                    id={`${name}.${index}.name`}
-                    disabled={disabled}
-                    aria-invalid={fieldState.invalid}
-                    className={inputClassName}
+                  <ProfileFieldLabel
+                    htmlFor={`${name}.${index}.name`}
+                    label="Medicamento"
+                    required
+                    icon={<PillIcon className="size-3.5 text-muted-foreground" aria-hidden />}
                   />
+                  <FieldControl icon={controlIcon("pill")}>
+                    <Input
+                      {...formField}
+                      value={formField.value ?? ""}
+                      id={`${name}.${index}.name`}
+                      disabled={disabled}
+                      aria-invalid={fieldState.invalid}
+                      className={inputWithIconClassName}
+                    />
+                  </FieldControl>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -469,24 +669,26 @@ function MedicationsField({
               control={control}
               render={({ field: formField, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={`${name}.${index}.dose`}>Dose</FieldLabel>
-                  <Input
-                    {...formField}
-                    value={formField.value ?? ""}
-                    id={`${name}.${index}.dose`}
-                    disabled={disabled}
-                    aria-invalid={fieldState.invalid}
-                    className={inputClassName}
-                  />
+                  <ProfileFieldLabel htmlFor={`${name}.${index}.dose`} label="Dose" />
+                  <FieldControl icon={controlIcon("type")}>
+                    <Input
+                      {...formField}
+                      value={formField.value ?? ""}
+                      id={`${name}.${index}.dose`}
+                      disabled={disabled}
+                      aria-invalid={fieldState.invalid}
+                      className={inputWithIconClassName}
+                    />
+                  </FieldControl>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
             />
             <Button
               type="button"
-              variant="outline"
+              variant="destructive"
               disabled={disabled}
-              className="h-10 rounded-full"
+              className={removeBlockButtonClassName}
               onClick={() => remove(index)}
             >
               <Trash2Icon />
@@ -496,9 +698,10 @@ function MedicationsField({
         ))}
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
+          size="lg"
           disabled={disabled}
-          className="h-10 rounded-full"
+          className={addButtonClassName}
           onClick={() => append({ name: "", dose: "" })}
         >
           <PlusIcon />

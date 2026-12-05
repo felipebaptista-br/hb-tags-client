@@ -110,8 +110,11 @@ function LogoutDialog(): React.JSX.Element {
           }
         }}
       >
-        <DialogContent showCloseButton={!pendingRef.current}>
-          <form action={PostAuthLogout}>
+        <DialogContent
+          showCloseButton={!pendingRef.current}
+          className="gap-6 p-6 sm:max-w-md"
+        >
+          <form action={PostAuthLogout} className="flex flex-col gap-6">
             <LogoutActions pendingRef={pendingRef} onCancel={() => setOpen(false)} />
           </form>
         </DialogContent>
@@ -132,13 +135,13 @@ function LogoutActions({
 
   return (
     <>
-      <DialogHeader>
+      <DialogHeader className="gap-3 pr-8">
         <DialogTitle>Sair da conta?</DialogTitle>
         <DialogDescription>
           Você precisará entrar de novo para ver suas pulseiras.
         </DialogDescription>
       </DialogHeader>
-      <DialogFooter>
+      <DialogFooter className="-mx-6 -mb-6 gap-3 p-6">
         <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>
           Cancelar
         </Button>

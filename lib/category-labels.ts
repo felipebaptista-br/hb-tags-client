@@ -1,7 +1,10 @@
 export const categoryLabelBySlug: Record<string, string> = {
-  pet: "Pet",
+  adult: "Adultos",
   elderly: "Idosos",
+  athlete: "Esportistas",
+  child: "Crianças",
   neurodivergent: "Neurodivergentes",
+  pet: "Pet",
 }
 
 export function getCategoryLabel(slug: string, fallback?: string): string {
