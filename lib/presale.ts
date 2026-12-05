@@ -5,7 +5,7 @@ export const PRESALE_AVAILABLE = false
 export const NEWSLETTER_AVAILABLE = false
 
 /** WhatsApp pré-venda (sem env por enquanto). */
-export const WHATSAPP_PRESALE_PHONE = "5511926168891"
+export const WHATSAPP_PRESALE_PHONE = "5511974547520"
 
 export const PRESALE_HINT = "Fale conosco no WhatsApp para garantir sua pré-venda."
 export const PRESALE_BAG_HINT = "Pré-venda pelo WhatsApp — fale com a gente."

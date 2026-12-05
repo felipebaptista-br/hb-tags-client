@@ -42,7 +42,7 @@ export default function ProductPet(): React.JSX.Element {
                     alt="Tag Pet HB Tags em formato de osso"
                     fill
                     sizes="(max-width: 640px) 100vw, 24rem"
-                    className="object-contain"
+                    className="object-contain scale-[1.35]"
                   />
                 </div>
               </div>
