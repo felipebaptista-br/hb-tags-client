@@ -2,6 +2,7 @@ import React, { Suspense } from "react"
 import Image from "next/image"
 import PublicTagProfile from "@/components/tags/public-tag-profile"
 import { Skeleton } from "@/components/ui/skeleton"
+import { messageFromApiResult } from "@/lib/api-error-messages"
 import { getCategoryLabel } from "@/lib/category-labels"
 import { buildProfileDisplay } from "@/lib/profile-display"
 import HBLogo from "@/public/assets/hb-tags-logo-branco.svg"
@@ -25,18 +26,10 @@ async function PublicTag({ params }: InformationsPageProps): Promise<React.JSX.E
   const [tagResult, categoriesResult] = await Promise.all([GetPublicTag(id), GetCategories()])
 
   if (!tagResult.ok) {
-    if (tagResult.error === "not_found") {
-      return (
-        <BrandStatusScreen
-          title="Pulseira não encontrada"
-          description="A Pulseira que você está tentando acessar não foi encontrada."
-        />
-      )
-    }
     return (
       <BrandStatusScreen
-        title="Não foi possível carregar"
-        description="Tente novamente em instantes."
+        title={tagResult.error === "not_found" ? "Pulseira não encontrada" : "Não foi possível carregar"}
+        description={messageFromApiResult(tagResult, "publicTag")}
       />
     )
   }

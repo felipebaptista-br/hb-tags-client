@@ -2,6 +2,7 @@ import React, { Suspense } from "react"
 import Link from "next/link"
 import ActivateForm from "@/components/tags/activate-form"
 import { Skeleton } from "@/components/ui/skeleton"
+import { messageForApiError, messageFromApiResult } from "@/lib/api-error-messages"
 import GetCategories from "@/services/tags/GET-categories"
 import GetTagResolveById from "@/services/tags/GET-tag-resolve"
 import type { TagAction } from "@/types/tags"
@@ -31,16 +32,25 @@ async function ActivateLoader({ params }: ActivatePageProps): Promise<React.JSX.
     return (
       <StatusMessage
         title="Pulseira indisponível"
-        description="Não foi possível carregar esta pulseira para ativação."
+        description={messageFromApiResult(resolveResult, "tagResolve")}
       />
     )
   }
 
-  if (!categoriesResult.ok || categoriesResult.data.categories.length === 0) {
+  if (!categoriesResult.ok) {
     return (
       <StatusMessage
         title="Categorias indisponíveis"
-        description="Não foi possível carregar as categorias para ativar a pulseira."
+        description={messageFromApiResult(categoriesResult, "categories")}
+      />
+    )
+  }
+
+  if (categoriesResult.data.categories.length === 0) {
+    return (
+      <StatusMessage
+        title="Categorias indisponíveis"
+        description={messageForApiError("unavailable", "categories")}
       />
     )
   }

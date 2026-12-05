@@ -17,6 +17,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { messageForApiError, messageFromApiResult } from "@/lib/api-error-messages"
 import { accountDestination } from "@/lib/session-token"
 import PostAuthRegister from "@/services/auth/POST-auth-register"
 import PostAuthVerifyEmail from "@/services/auth/POST-auth-verify-email"
@@ -153,11 +154,7 @@ export default function CreateAccountForm({ tagId }: { tagId?: string }): React.
     try {
       const response = await PostAuthRegister(data)
       if (!response.ok) {
-        setFormError(
-          response.error === "email_taken"
-            ? "Esse e-mail já está cadastrado."
-            : "Não foi possível criar a conta. Tente novamente.",
-        )
+        setFormError(messageFromApiResult(response, "register"))
         return
       }
       const email = response.data.email
@@ -169,7 +166,7 @@ export default function CreateAccountForm({ tagId }: { tagId?: string }): React.
       startResendCooldown()
       setVerifyOpen(true)
     } catch {
-      setFormError("Não foi possível criar a conta. Tente novamente.")
+      setFormError(messageForApiError("network", "register"))
     } finally {
       registerInFlight.current = false
     }
@@ -181,17 +178,13 @@ export default function CreateAccountForm({ tagId }: { tagId?: string }): React.
     try {
       const response = await PostAuthVerifyEmail(data)
       if (!response.ok) {
-        setVerifyError(
-          response.error === "invalid_code"
-            ? "Código inválido ou expirado. Peça um novo com Reenviar código."
-            : "Não foi possível confirmar o e-mail. Tente novamente.",
-        )
+        setVerifyError(messageFromApiResult(response, "verifyEmail"))
         return
       }
       clearVerifySession()
       router.push(accountDestination(tagId))
     } catch {
-      setVerifyError("Não foi possível confirmar o e-mail. Tente novamente.")
+      setVerifyError(messageForApiError("network", "verifyEmail"))
     }
   }
 
@@ -205,14 +198,14 @@ export default function CreateAccountForm({ tagId }: { tagId?: string }): React.
     try {
       const response = await PostAuthVerifyEmailResend({ email: pendingEmail })
       if (!response.ok) {
-        setVerifyError("Não foi possível reenviar o código. Tente novamente.")
+        setVerifyError(messageFromApiResult(response, "verifyEmailResend"))
         return
       }
       verifyForm.setValue("code", "")
       setVerifyInfo("Enviamos um novo código. O anterior não vale mais.")
       startResendCooldown()
     } catch {
-      setVerifyError("Não foi possível reenviar o código. Tente novamente.")
+      setVerifyError(messageForApiError("network", "verifyEmailResend"))
     } finally {
       setIsResending(false)
     }

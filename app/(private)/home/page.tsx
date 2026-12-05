@@ -1,6 +1,7 @@
 import React, { Suspense } from "react"
 import TagCardSkeleton from "@/components/tags/tag-card-skeleton"
 import TagList from "@/components/tags/tag-list"
+import { messageFromApiResult } from "@/lib/api-error-messages"
 import GetCategories from "@/services/tags/GET-categories"
 import GetMyTags from "@/services/tags/GET-me-tags"
 
@@ -26,7 +27,7 @@ async function TagListLoader(): Promise<React.JSX.Element> {
   if (!tagsResult.ok) {
     return (
       <p className="rounded-3xl bg-background px-6 py-10 text-sm text-destructive">
-        Não foi possível carregar suas pulseiras.
+        {messageFromApiResult(tagsResult, "meTagsList")}
       </p>
     )
   }

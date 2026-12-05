@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { accountDestination } from "@/lib/session-token"
 import { resetPasswordSchema, type ResetPasswordForm } from "@/schemas/reset-password"
+import { messageForApiError, messageFromApiResult } from "@/lib/api-error-messages"
 import PostAuthPasswordReset from "@/services/auth/POST-auth-password-reset"
 
 const inputClassName = "h-11 rounded-full bg-background px-4"
@@ -35,16 +36,12 @@ export default function ResetPasswordForm({
     try {
       const response = await PostAuthPasswordReset(data)
       if (!response.ok) {
-        setFormError(
-          response.error === "invalid_code"
-            ? "O código não é válido."
-            : "Não foi possível redefinir a senha. Tente novamente.",
-        )
+        setFormError(messageFromApiResult(response, "passwordReset"))
         return
       }
       router.push(accountDestination(tagId))
     } catch {
-      setFormError("Não foi possível redefinir a senha. Tente novamente.")
+      setFormError(messageForApiError("network", "passwordReset"))
     }
   }
 

@@ -25,8 +25,9 @@ import {
   profileDataFromValues,
   type ActivateFormValues,
 } from "@/lib/profile-form"
-import PostMyTagActivate from "@/services/tags/POST-me-tag-activate"
+import { messageForApiError, messageFromApiResult } from "@/lib/api-error-messages"
 import { getCategoryLabel } from "@/lib/category-labels"
+import PostMyTagActivate from "@/services/tags/POST-me-tag-activate"
 import type { Category, CategoryField } from "@/types/tags"
 
 const emptyFields: CategoryField[] = []
@@ -94,12 +95,12 @@ export default function ActivateForm({
         profile_data: profileData,
       })
       if (!response.ok) {
-        setFormError(activateErrorMessage(response.error))
+        setFormError(messageFromApiResult(response, "meTagActivate"))
         return
       }
       router.push("/home")
     } catch {
-      setFormError("Não foi possível ativar a pulseira. Tente novamente.")
+      setFormError(messageForApiError("network", "meTagActivate"))
     }
   }
 
@@ -204,15 +205,3 @@ export default function ActivateForm({
   )
 }
 
-function activateErrorMessage(error: string): string {
-  switch (error) {
-    case "conflict":
-      return "Esta pulseira não pode ser ativada."
-    case "invalid_body":
-      return "Os dados enviados são inválidos ou grandes demais. Confira o formulário e tente novamente."
-    case "not_found":
-      return "Pulseira não encontrada."
-    default:
-      return "Não foi possível ativar a pulseira. Tente novamente."
-  }
-}

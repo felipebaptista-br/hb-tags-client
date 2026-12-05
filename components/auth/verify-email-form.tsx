@@ -10,6 +10,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input"
 import { accountDestination } from "@/lib/session-token"
 import { verifyEmailSchema, type VerifyEmailForm } from "@/schemas/verify-email"
+import { messageForApiError, messageFromApiResult } from "@/lib/api-error-messages"
 import PostAuthVerifyEmail from "@/services/auth/POST-auth-verify-email"
 
 const inputClassName = "h-11 rounded-full bg-background px-4"
@@ -33,16 +34,12 @@ export default function VerifyEmailForm({
     try {
       const response = await PostAuthVerifyEmail(data)
       if (!response.ok) {
-        setFormError(
-          response.error === "invalid_code"
-            ? "O código não é válido."
-            : "Não foi possível confirmar o e-mail. Tente novamente.",
-        )
+        setFormError(messageFromApiResult(response, "verifyEmail"))
         return
       }
       router.push(accountDestination(tagId))
     } catch {
-      setFormError("Não foi possível confirmar o e-mail. Tente novamente.")
+      setFormError(messageForApiError("network", "verifyEmail"))
     }
   }
 

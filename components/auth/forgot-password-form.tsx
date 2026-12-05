@@ -10,6 +10,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { forgotPasswordSchema, type ForgotPasswordForm } from "@/schemas/forgot-password"
+import { messageForApiError, messageFromApiResult } from "@/lib/api-error-messages"
 import PostAuthPasswordForgot from "@/services/auth/POST-auth-password-forgot"
 
 const inputClassName = "h-11 rounded-full bg-background px-4"
@@ -68,7 +69,7 @@ export default function ForgotPasswordForm({ tagId }: { tagId?: string }): React
     try {
       const response = await PostAuthPasswordForgot(data)
       if (!response.ok) {
-        setFormError("Não foi possível enviar o código. Tente novamente.")
+        setFormError(messageFromApiResult(response, "passwordForgot"))
         return
       }
       const now = Date.now()
@@ -80,7 +81,7 @@ export default function ForgotPasswordForm({ tagId }: { tagId?: string }): React
       }
       router.push(`/auth/reset-password?${params.toString()}`)
     } catch {
-      setFormError("Não foi possível enviar o código. Tente novamente.")
+      setFormError(messageForApiError("network", "passwordForgot"))
     }
   }
 

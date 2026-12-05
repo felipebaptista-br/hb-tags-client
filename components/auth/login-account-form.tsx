@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { messageForApiError, messageFromApiResult } from "@/lib/api-error-messages"
 import { accountDestination } from "@/lib/session-token"
 import { loginAccountSchema, type LoginAccountForm } from "@/schemas/login-account"
 import PostAuthLogin from "@/services/auth/POST-auth-login"
@@ -27,16 +28,12 @@ export default function LoginAccountForm({ tagId }: { tagId?: string }): React.J
     try {
       const response = await PostAuthLogin(data)
       if (!response.ok) {
-        setFormError(
-          response.error === "unauthorized"
-            ? "E-mail ou senha incorretos."
-            : "Não foi possível entrar. Tente novamente.",
-        )
+        setFormError(messageFromApiResult(response, "login"))
         return
       }
       router.push(accountDestination(tagId))
     } catch {
-      setFormError("Não foi possível entrar. Tente novamente.")
+      setFormError(messageForApiError("network", "login"))
     }
   }
 
