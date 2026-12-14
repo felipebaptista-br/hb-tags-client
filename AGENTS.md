@@ -65,7 +65,7 @@ Enquanto `NEWSLETTER_AVAILABLE === false`, a seção newsletter mostra CTA **Fal
 - Padrão: PVC, cores vermelha/preta, tamanhos **adulto** e **infantil**, ajustável.
 - Premium: **silicone** preto + placa aço inoxidável, ajustável — nunca “couro”.
 - Tag Pet: formato osso, **Em breve**.
-- FAQ inclui: informações alteráveis a qualquer momento pelo administrador da pulseira.
+- FAQ (temporário): alteração de dados via suporte `technology-support@hbtags.com.br` até a edição na conta existir.
 
 ## Imagens
 

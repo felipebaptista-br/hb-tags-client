@@ -10,7 +10,9 @@ import {
 } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 
-const faqs = [
+const supportEmail = "technology-support@hbtags.com.br"
+
+const faqs: { question: string; answer: React.ReactNode }[] = [
   {
     question: "Como funciona a pulseira de identificação?",
     answer:
@@ -18,8 +20,18 @@ const faqs = [
   },
   {
     question: "As informações podem ser alteradas?",
-    answer:
-      "Sim. As informações podem ser alteradas a qualquer momento pelo administrador da pulseira.",
+    answer: (
+      <>
+        Por enquanto, para alterar as informações cadastradas, entre em contato com o suporte em{" "}
+        <a
+          href={`mailto:${supportEmail}`}
+          className="font-medium text-brand underline underline-offset-2"
+        >
+          {supportEmail}
+        </a>
+        . Em breve você poderá editar tudo pela sua conta.
+      </>
+    ),
   },
   {
     question: "Preciso pagar mensalidade ou instalar um aplicativo?",

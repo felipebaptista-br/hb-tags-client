@@ -12,8 +12,8 @@ const audiences: {
   {
     title: "Para idosos",
     description: "Mais autonomia para eles. Mais tranquilidade para toda a família.",
-    image: "/landing/audience-elderly-new.jpeg",
-    alt: "Idosa usando pulseira vermelha de identificação HB Tags",
+    image: "/landing/audience-neuro-new.jpeg",
+    alt: "Pessoa idosa usando pulseira de identificação HB Tags",
   },
   {
     title: "Para crianças",
@@ -25,8 +25,8 @@ const audiences: {
   {
     title: "Para neurodivergentes",
     description: "Identificação segura com dados essenciais para quem cuida e acompanha.",
-    image: "/landing/audience-neuro-new.jpeg",
-    alt: "Pessoa neurodivergente usando pulseira de identificação HB Tags",
+    image: "/landing/audience-elderly-new.jpeg",
+    alt: "Pessoa neurodivergente usando pulseira vermelha de identificação HB Tags",
     delay: "delay-150",
   },
   {

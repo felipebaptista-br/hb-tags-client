@@ -145,7 +145,7 @@ function TagDetailsBody({
           />
           <MetaCard
             icon={<ExternalLinkIcon className="size-4" />}
-            label="Endereço"
+            label="Link público"
             value={tag.url}
             href={tag.url}
           />

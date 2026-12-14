@@ -128,7 +128,7 @@ const contextMessages: Partial<
     invalid_body:
       "Categoria obrigatória e ativa; profile_data deve ser objeto JSON. Corpo máximo 64 KB (fotos embutidas em base64 estouram fácil).",
     conflict:
-      "Pulseira inexistente ou não está mais GENERATED (já ativada, suspensa, perdida ou com dono).",
+      "Esta pulseira não pode ser ativada. Ela já foi ativada, está suspensa, marcada como perdida ou pertence a outra conta.",
     internal: "Não foi possível ativar a pulseira. Tente novamente.",
     rate_limited: "Muitas tentativas de ativação. Aguarde e tente de novo.",
     timeout: "A ativação demorou demais. Verifique se a pulseira foi ativada antes de tentar de novo.",

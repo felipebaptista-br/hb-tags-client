@@ -9,17 +9,22 @@ import {
   type FieldValues,
 } from "react-hook-form"
 import {
+  AlertTriangleIcon,
   AlignLeftIcon,
   CalendarDaysIcon,
   ListChecksIcon,
   ListFilterIcon,
   ListIcon,
+  MailIcon,
+  MapPinIcon,
+  PawPrintIcon,
   PhoneIcon,
   PillIcon,
   PlusIcon,
+  SyringeIcon,
   Trash2Icon,
-  TypeIcon,
   UserIcon,
+  UsersIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -37,12 +42,17 @@ import { Textarea } from "@/components/ui/textarea"
 import { formatIsoDateToBr, maskBrDateInput } from "@/lib/profile-form"
 import type { CategoryField, FieldType } from "@/types/tags"
 
-const inputWithIconClassName =
-  "h-11 w-full rounded-2xl border-input bg-background py-2 pr-4 pl-10 text-sm"
-const textareaClassName =
-  "min-h-24 w-full rounded-2xl border-input bg-background px-4 py-3 pl-10 text-sm"
-const selectTriggerClassName =
-  "h-11 w-full rounded-2xl border-input bg-background pr-4 pl-10 text-sm data-[size=default]:h-11"
+const inputBaseClassName =
+  "h-11 w-full rounded-2xl border-input bg-background py-2 pr-4 text-sm"
+const inputWithIconClassName = `${inputBaseClassName} pl-10`
+const inputPlainClassName = `${inputBaseClassName} px-4`
+const textareaBaseClassName =
+  "min-h-24 w-full rounded-2xl border-input bg-background px-4 py-3 text-sm"
+const textareaWithIconClassName = `${textareaBaseClassName} pl-10`
+const selectTriggerBaseClassName =
+  "h-11 w-full rounded-2xl border-input bg-background pr-4 text-sm data-[size=default]:h-11"
+const selectTriggerWithIconClassName = `${selectTriggerBaseClassName} pl-10`
+const selectTriggerPlainClassName = `${selectTriggerBaseClassName} pl-4`
 const panelClassName = "rounded-2xl bg-background"
 const addButtonClassName =
   "h-11 w-full rounded-2xl border border-dashed border-border/80"
@@ -79,13 +89,65 @@ function ProfileFieldLabel({
   )
 }
 
-function iconForField(field: Pick<CategoryField, "type" | "key">): React.ReactNode {
-  const key = field.key.toLowerCase()
-  if (key.includes("phone")) {
-    return <PhoneIcon className="size-3.5 text-muted-foreground" aria-hidden />
+type ControlIconKind =
+  | "user"
+  | "phone"
+  | "calendar"
+  | "list"
+  | "pill"
+  | "filter"
+  | "align"
+  | "mail"
+  | "map"
+  | "paw"
+  | "syringe"
+  | "alert"
+  | "users"
+
+function iconByKey(key: string, sizeClass: string): React.ReactNode | null {
+  const lower = key.toLowerCase()
+  if (lower.includes("phone")) {
+    return <PhoneIcon className={sizeClass} aria-hidden />
   }
-  if (key.includes("name")) {
-    return <UserIcon className="size-3.5 text-muted-foreground" aria-hidden />
+  if (lower.includes("email") || lower.includes("mail")) {
+    return <MailIcon className={sizeClass} aria-hidden />
+  }
+  if (lower.includes("address") || lower.includes("endereco") || lower.includes("endereço")) {
+    return <MapPinIcon className={sizeClass} aria-hidden />
+  }
+  if (lower.includes("allergy") || lower.includes("allerg")) {
+    return <AlertTriangleIcon className={sizeClass} aria-hidden />
+  }
+  if (
+    lower.includes("vaccine") ||
+    lower.includes("rabies") ||
+    lower.includes("vacina") ||
+    lower.includes("antirrab")
+  ) {
+    return <SyringeIcon className={sizeClass} aria-hidden />
+  }
+  if (lower.includes("breed") || lower.includes("species") || lower.includes("pet")) {
+    return <PawPrintIcon className={sizeClass} aria-hidden />
+  }
+  if (lower.includes("sex") || lower.includes("gender")) {
+    return <UsersIcon className={sizeClass} aria-hidden />
+  }
+  if (lower.includes("name") || lower.includes("tutor") || lower.includes("guardian")) {
+    return <UserIcon className={sizeClass} aria-hidden />
+  }
+  if (lower.includes("birth") || lower.includes("date")) {
+    return <CalendarDaysIcon className={sizeClass} aria-hidden />
+  }
+  if (lower.includes("dose")) {
+    return null
+  }
+  return null
+}
+
+function iconForField(field: Pick<CategoryField, "type" | "key">): React.ReactNode {
+  const byKey = iconByKey(field.key, "size-3.5 text-muted-foreground")
+  if (byKey) {
+    return byKey
   }
   switch (field.type as FieldType) {
     case "date":
@@ -103,7 +165,7 @@ function iconForField(field: Pick<CategoryField, "type" | "key">): React.ReactNo
     case "medications":
       return <PillIcon className="size-3.5 text-muted-foreground" aria-hidden />
     default:
-      return <TypeIcon className="size-3.5 text-muted-foreground" aria-hidden />
+      return null
   }
 }
 
@@ -112,21 +174,23 @@ function FieldControl({
   children,
   className,
 }: {
-  icon: React.ReactNode
+  icon?: React.ReactNode | null
   children: React.ReactNode
   className?: string
 }): React.JSX.Element {
   return (
     <div className={className ? `relative ${className}` : "relative"}>
-      <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-muted-foreground">
-        {icon}
-      </span>
+      {icon ? (
+        <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-muted-foreground">
+          {icon}
+        </span>
+      ) : null}
       {children}
     </div>
   )
 }
 
-function controlIcon(type: "user" | "phone" | "calendar" | "list" | "pill" | "type" | "filter" | "align"): React.ReactNode {
+function controlIcon(type: ControlIconKind): React.ReactNode {
   const className = "size-4"
   switch (type) {
     case "user":
@@ -143,23 +207,35 @@ function controlIcon(type: "user" | "phone" | "calendar" | "list" | "pill" | "ty
       return <ListFilterIcon className={className} aria-hidden />
     case "align":
       return <AlignLeftIcon className={className} aria-hidden />
-    default:
-      return <TypeIcon className={className} aria-hidden />
+    case "mail":
+      return <MailIcon className={className} aria-hidden />
+    case "map":
+      return <MapPinIcon className={className} aria-hidden />
+    case "paw":
+      return <PawPrintIcon className={className} aria-hidden />
+    case "syringe":
+      return <SyringeIcon className={className} aria-hidden />
+    case "alert":
+      return <AlertTriangleIcon className={className} aria-hidden />
+    case "users":
+      return <UsersIcon className={className} aria-hidden />
   }
 }
 
-function textControlIcon(key: string): React.ReactNode {
-  const lower = key.toLowerCase()
-  if (lower.includes("phone")) {
-    return controlIcon("phone")
-  }
-  if (lower.includes("name")) {
-    return controlIcon("user")
-  }
-  if (lower.includes("birth") || lower.includes("date")) {
-    return controlIcon("calendar")
-  }
-  return controlIcon("type")
+function textControlIcon(key: string): React.ReactNode | null {
+  return iconByKey(key, "size-4")
+}
+
+function inputClassForIcon(icon: React.ReactNode | null | undefined): string {
+  return icon ? inputWithIconClassName : inputPlainClassName
+}
+
+function textareaClassForIcon(icon: React.ReactNode | null | undefined): string {
+  return icon ? textareaWithIconClassName : textareaBaseClassName
+}
+
+function selectClassForIcon(icon: React.ReactNode | null | undefined): string {
+  return icon ? selectTriggerWithIconClassName : selectTriggerPlainClassName
 }
 
 export default function ProfileField({
@@ -189,16 +265,18 @@ export default function ProfileField({
               />
               {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
               <div className="relative">
-                <span className="pointer-events-none absolute top-3.5 left-3 z-10 text-muted-foreground">
-                  {controlIcon("align")}
-                </span>
+                {labelIcon ? (
+                  <span className="pointer-events-none absolute top-3.5 left-3 z-10 text-muted-foreground">
+                    {controlIcon("align")}
+                  </span>
+                ) : null}
                 <Textarea
                   {...formField}
                   value={formField.value ?? ""}
                   id={name}
                   disabled={disabled}
                   aria-invalid={fieldState.invalid}
-                  className={textareaClassName}
+                  className={textareaClassForIcon(labelIcon)}
                 />
               </div>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -220,7 +298,7 @@ export default function ProfileField({
                 icon={labelIcon}
               />
               {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-              <FieldControl icon={controlIcon("type")}>
+              <FieldControl>
                 <Input
                   {...formField}
                   value={formField.value ?? ""}
@@ -230,7 +308,7 @@ export default function ProfileField({
                   placeholder="https://"
                   disabled={disabled}
                   aria-invalid={fieldState.invalid}
-                  className={inputWithIconClassName}
+                  className={inputPlainClassName}
                 />
               </FieldControl>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -340,7 +418,7 @@ export default function ProfileField({
                   >
                     <SelectTrigger
                       id={name}
-                      className={selectTriggerClassName}
+                      className={selectClassForIcon(controlIcon("filter"))}
                       aria-invalid={fieldState.invalid}
                     >
                       <SelectValue placeholder="Selecione">{selectedLabel}</SelectValue>
@@ -408,7 +486,8 @@ export default function ProfileField({
       return <ContactsField name={name} field={field} disabled={disabled} control={control} />
     case "medications":
       return <MedicationsField name={name} field={field} disabled={disabled} control={control} />
-    default:
+    default: {
+      const fieldIcon = textControlIcon(field.key)
       return (
         <Controller
           name={name}
@@ -422,7 +501,7 @@ export default function ProfileField({
                 icon={labelIcon}
               />
               {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-              <FieldControl icon={textControlIcon(field.key)}>
+              <FieldControl icon={fieldIcon}>
                 <Input
                   {...formField}
                   value={formField.value ?? ""}
@@ -431,7 +510,7 @@ export default function ProfileField({
                   maxLength={field.maxLength}
                   disabled={disabled}
                   aria-invalid={fieldState.invalid}
-                  className={inputWithIconClassName}
+                  className={inputClassForIcon(fieldIcon)}
                 />
               </FieldControl>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -439,6 +518,7 @@ export default function ProfileField({
           )}
         />
       )
+    }
   }
 }
 
@@ -670,14 +750,14 @@ function MedicationsField({
               render={({ field: formField, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <ProfileFieldLabel htmlFor={`${name}.${index}.dose`} label="Dose" />
-                  <FieldControl icon={controlIcon("type")}>
+                  <FieldControl>
                     <Input
                       {...formField}
                       value={formField.value ?? ""}
                       id={`${name}.${index}.dose`}
                       disabled={disabled}
                       aria-invalid={fieldState.invalid}
-                      className={inputWithIconClassName}
+                      className={inputPlainClassName}
                     />
                   </FieldControl>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
