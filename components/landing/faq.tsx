@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 
-const supportEmail = "technology-support@hbtags.com.br"
+const supportEmail = "contato@hbtags.com.br"
 
 const faqs: { question: string; answer: React.ReactNode }[] = [
   {
