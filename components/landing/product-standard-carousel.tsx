@@ -5,27 +5,40 @@ import Image from "next/image"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { cn } from "cn"
 
-const slides = [
+export type CarouselSlide = {
+  src: string
+  alt: string
+}
+
+const defaultSlides: CarouselSlide[] = [
   {
     src: "/assets/pulseira-padrao.JPG",
-    alt: "Pulseira HB Tags Padrão — vista frontal",
+    alt: "Pulseira HB Tags Padrão 2 — vista frontal",
   },
   {
     src: "/assets/pulseira-padrao-inclinada-esquerda.JPG",
-    alt: "Pulseira HB Tags Padrão — inclinada à esquerda",
+    alt: "Pulseira HB Tags Padrão 2 — inclinada à esquerda",
   },
   {
     src: "/assets/pulseira-padrao-inclinada-direita.JPG",
-    alt: "Pulseira HB Tags Padrão — inclinada à direita",
+    alt: "Pulseira HB Tags Padrão 2 — inclinada à direita",
   },
 ]
 
 const AUTOPLAY_MS = 4000
 
-export default function ProductStandardCarousel(): React.JSX.Element {
+export default function ProductStandardCarousel({
+  slides = defaultSlides,
+}: {
+  slides?: CarouselSlide[]
+}): React.JSX.Element {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [reduceMotion, setReduceMotion] = useState(false)
+
+  useEffect(() => {
+    setIndex(0)
+  }, [slides])
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -36,18 +49,20 @@ export default function ProductStandardCarousel(): React.JSX.Element {
   }, [])
 
   useEffect(() => {
-    if (paused || reduceMotion) {
+    if (paused || reduceMotion || slides.length <= 1) {
       return
     }
     const timer = window.setInterval(() => {
       setIndex((current) => (current + 1) % slides.length)
     }, AUTOPLAY_MS)
     return () => window.clearInterval(timer)
-  }, [paused, reduceMotion])
+  }, [paused, reduceMotion, slides.length])
 
   function goTo(next: number): void {
     setIndex((next + slides.length) % slides.length)
   }
+
+  const showControls = slides.length > 1
 
   return (
     <div
@@ -77,39 +92,45 @@ export default function ProductStandardCarousel(): React.JSX.Element {
           />
         ))}
 
-        <button
-          type="button"
-          aria-label="Foto anterior"
-          onClick={() => goTo(index - 1)}
-          className="absolute top-1/2 left-2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand shadow-sm ring-1 ring-black/5 transition-colors hover:bg-cream"
-        >
-          <ChevronLeftIcon className="size-4" />
-        </button>
-        <button
-          type="button"
-          aria-label="Próxima foto"
-          onClick={() => goTo(index + 1)}
-          className="absolute top-1/2 right-2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand shadow-sm ring-1 ring-black/5 transition-colors hover:bg-cream"
-        >
-          <ChevronRightIcon className="size-4" />
-        </button>
+        {showControls ? (
+          <>
+            <button
+              type="button"
+              aria-label="Foto anterior"
+              onClick={() => goTo(index - 1)}
+              className="absolute top-1/2 left-2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand shadow-sm ring-1 ring-black/5 transition-colors hover:bg-cream"
+            >
+              <ChevronLeftIcon className="size-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Próxima foto"
+              onClick={() => goTo(index + 1)}
+              className="absolute top-1/2 right-2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand shadow-sm ring-1 ring-black/5 transition-colors hover:bg-cream"
+            >
+              <ChevronRightIcon className="size-4" />
+            </button>
+          </>
+        ) : null}
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-2">
-        {slides.map((slide, slideIndex) => (
-          <button
-            key={slide.src}
-            type="button"
-            aria-label={`Ir para foto ${slideIndex + 1}`}
-            aria-current={slideIndex === index}
-            onClick={() => goTo(slideIndex)}
-            className={cn(
-              "h-2 rounded-full transition-all",
-              slideIndex === index ? "w-6 bg-brand" : "w-2 bg-brand/30 hover:bg-brand/50",
-            )}
-          />
-        ))}
-      </div>
+      {showControls ? (
+        <div className="mt-4 flex items-center justify-center gap-2">
+          {slides.map((slide, slideIndex) => (
+            <button
+              key={slide.src}
+              type="button"
+              aria-label={`Ir para foto ${slideIndex + 1}`}
+              aria-current={slideIndex === index}
+              onClick={() => goTo(slideIndex)}
+              className={cn(
+                "h-2 rounded-full transition-all",
+                slideIndex === index ? "w-6 bg-brand" : "w-2 bg-brand/30 hover:bg-brand/50",
+              )}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -27,11 +27,12 @@ Evitar temas genéricos (roxo default, cream+terracotta genérico AI). Seguir a 
 
 - Componentes em `components/landing/`.
 - Página: `app/page.tsx`.
-- **Produtos (fotos reais):** `public/assets/` (`pulseira-padrao*.JPG`, `pulseira-premium.JPG`, `tag-pet.png`).
+- **Produtos (fotos reais):** `public/assets/` — Padrão 1 / Infantil: `pulseira.JPG` (+ `pulseira-padrao1-preta.JPG`); Padrão 2: `pulseira-padrao*.JPG` (+ `pulseira-padrao2-preta.JPG`); Premium: `pulseira-premium.JPG`; Pet: `tag-pet.png`.
 - **Lifestyle / banner:** `public/landing/` — preferir `*-new.jpeg` quando existir; banner principal: `banner-principal.jpeg`.
-- Padrão: carrossel autoplay (`product-standard-carousel.tsx`) em card branco / retângulo.
-- Premium e Pet: foto em card branco; Pet e CTAs de compra usam `PresaleCta` quando pré-venda off.
-- Specs: `components/landing/specs.tsx` (dados do doc técnico).
+- Cinco seções de compra: Padrão 1 (`#pedido`), Padrão 2 (`#padrao-2`), Infantil (`#infantil`), Premium, Tag Pet. Padrão 1/2 têm seletor de cor (vermelha/preta).
+- Padrão 2 vermelha: carrossel autoplay (`product-standard-carousel.tsx`) em card branco; preta: foto única.
+- Premium e Pet: foto em card branco; CTAs de compra usam `PresaleCta` quando pré-venda off.
+- Specs: `components/landing/specs.tsx` (5 modelos).
 - Trust bar: faixa marquee infinita (`animate-trust-marquee` ~45s, gap largo); **não** envolver em `Reveal`.
 
 ## Hero e header
@@ -48,7 +49,7 @@ Flags em `lib/presale.ts`:
 
 Enquanto `PRESALE_AVAILABLE === false`:
 
-- CTAs de **compra** (Padrão, Premium, Tag Pet) via `PresaleCta` abrem WhatsApp (pré-venda).
+- CTAs de **compra** (Padrão 1/2, Infantil, Premium, Tag Pet) via `PresaleCta` abrem WhatsApp (pré-venda); Padrão 1/2 incluem a cor escolhida na mensagem.
 - Hero / header / FAQ / footer “Fazer pedido” (e equivalentes) **navegam** para `#pedido` — não desabilitar.
 
 Enquanto `NEWSLETTER_AVAILABLE === false`, a seção newsletter mostra CTA **Falar no WhatsApp** (mesmo número / `presaleWhatsAppHref`), não formulário “Em breve”.
@@ -61,8 +62,10 @@ Enquanto `NEWSLETTER_AVAILABLE === false`, a seção newsletter mostra CTA **Fal
 
 ## Produto (copy)
 
-- Preço: **valor único** (não “valor fixo”).
-- Padrão: PVC, cores vermelha/preta, tamanhos **adulto** e **infantil**, ajustável.
+- Preço: **valor único** (não “valor fixo”). PVC (Padrão 1/2/Infantil): R$ 69,90.
+- Padrão 1: PVC faixa plana, adulto, vermelha/preta.
+- Padrão 2: PVC com **área redonda**, adulto, vermelha/preta.
+- Infantil: PVC vermelha (mesma foto `pulseira.JPG`), tamanho infantil.
 - Premium: **silicone** preto + placa aço inoxidável, ajustável — nunca “couro”.
 - Tag Pet: formato osso, **Em breve**.
 - FAQ (temporário): alteração de dados via suporte `contato@hbtags.com.br` até a edição na conta existir.

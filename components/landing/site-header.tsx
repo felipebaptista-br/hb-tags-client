@@ -17,7 +17,9 @@ import HBLogoWhite from "@/public/assets/hb-tags-logo-branco.svg"
 const navLinks = [
   { href: "#para-quem", label: "Para quem" },
   { href: "#como-funciona", label: "Como funciona" },
-  { href: "#pedido", label: "Pulseiras" },
+  { href: "#pedido", label: "Padrão 1" },
+  { href: "#padrao-2", label: "Padrão 2" },
+  { href: "#infantil", label: "Infantil" },
   { href: "#premium", label: "Premium" },
   { href: "#tag-pet", label: "Tag Pet" },
   { href: "#quem-somos", label: "Quem somos" },

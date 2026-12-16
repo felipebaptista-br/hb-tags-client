@@ -5,9 +5,11 @@ import Faq from "@/components/landing/faq"
 import Hero from "@/components/landing/hero"
 import HowItWorks from "@/components/landing/how-it-works"
 import Newsletter from "@/components/landing/newsletter"
+import ProductInfantil from "@/components/landing/product-infantil"
 import ProductPet from "@/components/landing/product-pet"
 import ProductPremium from "@/components/landing/product-premium"
 import ProductStandard from "@/components/landing/product-standard"
+import ProductStandard2 from "@/components/landing/product-standard-2"
 import Reveal from "@/components/landing/reveal"
 import SiteFooter from "@/components/landing/site-footer"
 import SiteHeader from "@/components/landing/site-header"
@@ -28,6 +30,12 @@ export default function Home(): React.JSX.Element {
         <HowItWorks />
         <Reveal>
           <ProductStandard />
+        </Reveal>
+        <Reveal>
+          <ProductStandard2 />
+        </Reveal>
+        <Reveal>
+          <ProductInfantil />
         </Reveal>
         <ProductPremium />
         <Reveal>

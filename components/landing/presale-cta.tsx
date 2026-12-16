@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button"
 import {
   PRESALE_AVAILABLE,
   PRESALE_HINT,
+  buildPresaleWhatsAppMessage,
   PRESALE_WHATSAPP_MESSAGES,
   presaleWhatsAppHref,
+  type PresaleColor,
   type PresaleProductKey,
 } from "@/lib/presale"
 import { cn } from "cn"
@@ -19,6 +21,7 @@ export default function PresaleCta({
   hint = PRESALE_HINT,
   hintClassName,
   product,
+  color,
   unavailableLabel = "Pré-venda",
 }: {
   href?: string
@@ -29,6 +32,7 @@ export default function PresaleCta({
   hintClassName?: string
   /** Required for WhatsApp pré-venda when checkout is off. */
   product?: PresaleProductKey
+  color?: PresaleColor
   unavailableLabel?: string
 }): React.JSX.Element {
   if (PRESALE_AVAILABLE) {
@@ -46,7 +50,10 @@ export default function PresaleCta({
     )
   }
 
-  const message = product ? PRESALE_WHATSAPP_MESSAGES[product] : PRESALE_WHATSAPP_MESSAGES.standard
+  const productKey: PresaleProductKey = product ?? "standard1"
+  const message = color
+    ? buildPresaleWhatsAppMessage(productKey, color)
+    : PRESALE_WHATSAPP_MESSAGES[productKey]
   const whatsappHref = presaleWhatsAppHref(message)
 
   return (

@@ -7,8 +7,10 @@ const columns = [
   {
     title: "Comprar",
     links: [
-      { href: "#pedido", label: "Pulseira Padrão" },
-      { href: "#premium", label: "Pulseira Premium" },
+      { href: "#pedido", label: "Padrão 1" },
+      { href: "#padrao-2", label: "Padrão 2" },
+      { href: "#infantil", label: "Infantil" },
+      { href: "#premium", label: "Premium" },
       { href: "#tag-pet", label: "Tag Pet" },
       { href: "#pedido", label: "Fazer pedido" },
     ],

@@ -44,19 +44,19 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
       "Você pode cadastrar nome, telefone de emergência e informações importantes, como alergias, tipo sanguíneo ou condições de saúde. Esses dados ficam na página vinculada ao QR code da pulseira.",
   },
   {
-    question: "Quais tamanhos existem?",
+    question: "Quais modelos e tamanhos existem?",
     answer:
-      "A Pulseira Padrão tem dois tamanhos: adulto e infantil, ambos ajustáveis. A Premium é ajustável com fecho de encaixe.",
+      "Há cinco modelos: Padrão 1 e Padrão 2 (adulto, PVC vermelho ou preto), Infantil (PVC vermelho), Premium (silicone preto com placa de aço) e Tag Pet (em breve). Os modelos em PVC e a Premium são ajustáveis.",
   },
   {
     question: "A pulseira pode molhar?",
     answer:
-      "Sim. A Pulseira Padrão em PVC emborrachado e a Premium em silicone com placa de aço foram pensadas para o uso diário e resistem ao contato com água no dia a dia.",
+      "Sim. As pulseiras em PVC emborrachado (Padrão 1, Padrão 2 e Infantil) e a Premium em silicone com placa de aço foram pensadas para o uso diário e resistem ao contato com água no dia a dia.",
   },
   {
-    question: "Qual é a diferença entre a Padrão e a Premium?",
+    question: "Qual é a diferença entre os modelos Padrão e a Premium?",
     answer:
-      "As duas cumprem a mesma função de identificação. A Premium tem pulseira de silicone preto ajustável, placa exclusiva em aço inoxidável com QR code e acompanha uma caixa especial para presente.",
+      "Padrão 1 e Padrão 2 são em PVC emborrachado (a Padrão 2 tem área redonda para o QR). A Infantil é a versão em PVC vermelho para pulsos menores. A Premium usa silicone preto com placa exclusiva em aço inoxidável e acompanha caixa especial para presente. Todas cumprem a mesma função de identificação.",
   },
   {
     question: "O que acontece quando alguém escaneia o QR code?",

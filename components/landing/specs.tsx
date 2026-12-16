@@ -3,17 +3,27 @@ import Reveal from "@/components/landing/reveal"
 
 const models = [
   {
-    title: "Padrão adulto",
+    title: "Padrão 1",
     items: [
       "Material: PVC emborrachado, alta resistência, atóxico",
-      "Identificação: QR code",
+      "Identificação: QR code (faixa plana)",
       "Cores: vermelha ou preta",
-      "Tamanho: ajustável — reta 25 cm (ajuste de 17 cm a 23 cm)",
+      "Tamanho: adulto ajustável — reta 25 cm (ajuste de 17 cm a 23 cm)",
       "Peso: muito leve e confortável",
     ],
   },
   {
-    title: "Padrão infantil",
+    title: "Padrão 2",
+    items: [
+      "Material: PVC emborrachado, alta resistência, atóxico",
+      "Identificação: QR code em área redonda",
+      "Cores: vermelha ou preta",
+      "Tamanho: adulto ajustável — reta 25 cm (ajuste de 17 cm a 23 cm)",
+      "Peso: muito leve e confortável",
+    ],
+  },
+  {
+    title: "Infantil",
     items: [
       "Material: PVC emborrachado, alta resistência, atóxico",
       "Identificação: QR code",
