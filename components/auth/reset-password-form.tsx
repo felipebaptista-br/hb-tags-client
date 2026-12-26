@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
+import PasswordInput from "@/components/auth/password-input"
+import PasswordRulesHint from "@/components/auth/password-rules-hint"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -107,16 +109,16 @@ export default function ResetPasswordForm({
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="reset-password">Nova senha</FieldLabel>
-              <Input
+              <PasswordInput
                 {...field}
                 id="reset-password"
-                type="password"
                 autoComplete="new-password"
-                placeholder="Mínimo de 8 caracteres"
+                placeholder="Digite sua senha"
                 aria-invalid={fieldState.invalid}
                 disabled={isSubmitting}
                 className={inputClassName}
               />
+              <PasswordRulesHint value={field.value} />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}

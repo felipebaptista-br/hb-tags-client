@@ -11,7 +11,7 @@ export const fieldGroupLabel: Record<FieldGroup, string> = {
   extra: "Informações Adicionais",
   health: "Saúde",
   contacts: "Contatos",
-  instructions: "Instruções",
+  instructions: "Observações",
 }
 
 const HIDDEN_FIELD_KEYS = new Set([
@@ -281,6 +281,60 @@ export function getNestedValue(source: unknown, path: string): unknown {
   return current
 }
 
+function readProfileFieldValue(profile: ProfileData, key: string): unknown {
+  const nested = getNestedValue(profile, key)
+  if (nested !== undefined && nested !== null) {
+    return nested
+  }
+  if (Object.prototype.hasOwnProperty.call(profile, key)) {
+    return profile[key]
+  }
+  return undefined
+}
+
+function isBlankText(value: unknown): boolean {
+  return value === undefined || value === null || (typeof value === "string" && value.trim() === "")
+}
+
+function legacyNameValue(
+  fields: CategoryField[],
+  profile: ProfileData,
+  field: CategoryField,
+  raw: unknown,
+): unknown {
+  if (!isBlankText(raw)) {
+    return raw
+  }
+  const hasFullName = fields.some((item) => item.key === "identity.full_name")
+  const hasDisplayName = fields.some((item) => item.key === "identity.display_name")
+  if (field.key === "identity.full_name" && hasFullName) {
+    const displayName = readProfileFieldValue(profile, "identity.display_name")
+    if (!isBlankText(displayName)) {
+      return displayName
+    }
+  }
+  if (field.key === "identity.display_name" && hasDisplayName && !hasFullName) {
+    const fullName = readProfileFieldValue(profile, "identity.full_name")
+    if (!isBlankText(fullName)) {
+      return fullName
+    }
+  }
+  return raw
+}
+
+function deleteNestedValue(target: Record<string, unknown>, path: string): void {
+  const parts = path.split(".")
+  let current: Record<string, unknown> = target
+  for (let index = 0; index < parts.length - 1; index += 1) {
+    const next = current[parts[index]]
+    if (next === null || next === undefined || typeof next !== "object" || Array.isArray(next)) {
+      return
+    }
+    current = next as Record<string, unknown>
+  }
+  delete current[parts[parts.length - 1]]
+}
+
 export function buildProfileDefaults(fields: CategoryField[]): Record<string, unknown> {
   const profile: Record<string, unknown> = {}
   for (const field of fields) {
@@ -297,6 +351,83 @@ export function buildActivateDefaults(
     category_slug: categorySlug,
     profile: buildProfileDefaults(fields),
   } as ActivateFormValues
+}
+
+function formValueForField(
+  field: CategoryField,
+  profile: ProfileData | undefined,
+  fields: CategoryField[],
+): unknown {
+  const fallback = defaultValueForField(field)
+  if (!profile) {
+    return fallback
+  }
+  const raw = legacyNameValue(fields, profile, field, readProfileFieldValue(profile, field.key))
+  if (raw === undefined || raw === null) {
+    return fallback
+  }
+  if (field.type === "bool") {
+    return Boolean(raw)
+  }
+  if (field.type === "date" && typeof raw === "string") {
+    return formatIsoDateToBr(raw)
+  }
+  if (field.type === "enum_multi" || field.type === "text_list") {
+    return Array.isArray(raw) ? raw.map((item) => String(item)) : fallback
+  }
+  if (field.type === "contacts") {
+    if (!Array.isArray(raw) || raw.length === 0) {
+      return fallback
+    }
+    return raw.map((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return { name: "", phone: "" }
+      }
+      const row = item as { name?: unknown; phone?: unknown }
+      return { name: String(row.name ?? ""), phone: String(row.phone ?? "") }
+    })
+  }
+  if (field.type === "medications") {
+    if (!Array.isArray(raw) || raw.length === 0) {
+      return fallback
+    }
+    return raw.map((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return { name: "", dose: "" }
+      }
+      const row = item as { name?: unknown; dose?: unknown }
+      return { name: String(row.name ?? ""), dose: String(row.dose ?? "") }
+    })
+  }
+  if (typeof raw === "string" || typeof raw === "number") {
+    return String(raw)
+  }
+  return fallback
+}
+
+export function buildEditDefaults(
+  fields: CategoryField[],
+  categorySlug: string,
+  profile: ProfileData | undefined,
+): ActivateFormValues {
+  const nextProfile = buildProfileDefaults(fields)
+  for (const field of fields) {
+    setNestedValue(nextProfile, field.key, formValueForField(field, profile, fields))
+  }
+  return {
+    category_slug: categorySlug,
+    profile: nextProfile,
+  } as ActivateFormValues
+}
+
+export function visibilityFromProfile(
+  profile: ProfileData | undefined,
+): ProfileData["visibility"] | undefined {
+  const visibility = profile?.visibility
+  if (!visibility || typeof visibility !== "object" || Array.isArray(visibility)) {
+    return undefined
+  }
+  return visibility
 }
 
 function isEmptyValue(value: unknown): boolean {
@@ -422,6 +553,31 @@ export function profileDataFromValues(
       continue
     }
     setNestedValue(result, field.key, cleaned)
+  }
+  return result
+}
+
+export function profileDataForEdit(
+  original: ProfileData | undefined,
+  formProfile: Record<string, unknown>,
+  fields: CategoryField[],
+): ProfileData {
+  const result: ProfileData = original ? (structuredClone(original) as ProfileData) : {}
+  const fromForm = profileDataFromValues(formProfile, fields)
+  for (const field of fields) {
+    const next = getNestedValue(fromForm, field.key)
+    if (next === undefined) {
+      deleteNestedValue(result, field.key)
+      if (Object.prototype.hasOwnProperty.call(result, field.key)) {
+        delete result[field.key]
+      }
+      continue
+    }
+    setNestedValue(result, field.key, next as JsonValue)
+  }
+  const visibility = visibilityFromProfile(original)
+  if (visibility) {
+    result.visibility = visibility
   }
   return result
 }

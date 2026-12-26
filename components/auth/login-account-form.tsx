@@ -5,9 +5,11 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
+import PasswordInput from "@/components/auth/password-input"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { messageForApiError, messageFromApiResult } from "@/lib/api-error-messages"
 import { accountDestination } from "@/lib/session-token"
 import { loginAccountSchema, type LoginAccountForm } from "@/schemas/login-account"
@@ -18,10 +20,12 @@ const inputClassName = "h-11 rounded-full bg-background px-4"
 export default function LoginAccountForm({ tagId }: { tagId?: string }): React.JSX.Element {
   const router = useRouter()
   const [formError, setFormError] = useState<string | null>(null)
+  const [redirecting, setRedirecting] = useState(false)
   const form = useForm<LoginAccountForm>({
     resolver: zodResolver(loginAccountSchema),
     defaultValues: { email: "", password: "" },
   })
+  const isBusy = form.formState.isSubmitting || redirecting
 
   async function onSubmit(data: LoginAccountForm): Promise<void> {
     setFormError(null)
@@ -31,6 +35,7 @@ export default function LoginAccountForm({ tagId }: { tagId?: string }): React.J
         setFormError(messageFromApiResult(response, "login"))
         return
       }
+      setRedirecting(true)
       router.push(accountDestination(tagId))
     } catch {
       setFormError(messageForApiError("network", "login"))
@@ -60,6 +65,7 @@ export default function LoginAccountForm({ tagId }: { tagId?: string }): React.J
                 autoComplete="email"
                 placeholder="voce@exemplo.com"
                 aria-invalid={fieldState.invalid}
+                disabled={isBusy}
                 className={inputClassName}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -72,13 +78,13 @@ export default function LoginAccountForm({ tagId }: { tagId?: string }): React.J
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="login-password">Senha</FieldLabel>
-              <Input
+              <PasswordInput
                 {...field}
                 id="login-password"
-                type="password"
                 autoComplete="current-password"
-                placeholder="Mínimo de 8 caracteres"
+                placeholder="Informe sua senha"
                 aria-invalid={fieldState.invalid}
+                disabled={isBusy}
                 className={inputClassName}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -101,8 +107,10 @@ export default function LoginAccountForm({ tagId }: { tagId?: string }): React.J
       {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
       <Button
         type="submit"
+        disabled={isBusy}
         className="h-11 w-full rounded-full bg-brand-accent text-brand-foreground hover:bg-brand-accent/90"
       >
+        {isBusy ? <Spinner /> : null}
         Entrar na minha conta
       </Button>
       <p className="text-center text-sm text-muted-foreground">

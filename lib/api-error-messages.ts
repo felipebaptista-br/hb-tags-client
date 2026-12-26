@@ -18,6 +18,7 @@ export type ApiErrorContext =
   | "tagResolve"
   | "publicTag"
   | "categories"
+  | "freightQuote"
   | "healthz"
   | "adminTagsCreate"
   | "adminTagReset"
@@ -154,6 +155,13 @@ const contextMessages: Partial<
     internal: "Não foi possível carregar as categorias. Tente novamente.",
     timeout: "O carregamento das categorias demorou demais. Atualize a página.",
     unavailable: "Serviço indisponível no momento. Tente novamente em instantes.",
+  },
+  freightQuote: {
+    invalid_body: "Informe um CEP de destino com 8 dígitos.",
+    unavailable: "A cotação de frete está indisponível no momento. Tente novamente em instantes.",
+    timeout: "A cotação de frete demorou demais. Tente novamente.",
+    internal: "Não foi possível cotar o frete. Tente novamente.",
+    rate_limited: "Muitas cotações em pouco tempo. Aguarde e tente de novo.",
   },
   healthz: {
     unavailable: "A API ou o banco não estão respondendo.",

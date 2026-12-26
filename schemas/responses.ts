@@ -3,6 +3,7 @@ import { z } from "zod"
 import type { AuthToken, RegisteredAccount } from "@/types/auth"
 import type { HealthStatus } from "@/types/api"
 import type { TagBatch, TagList } from "@/types/admin"
+import type { FreightQuote } from "@/types/freight"
 import type {
   Category,
   CategoryField,
@@ -116,6 +117,20 @@ export const publicTagSchema: z.ZodType<PublicTag> = z.object({
 
 export const categoryListSchema: z.ZodType<CategoryList> = z.object({
   categories: z.array(categorySchema),
+})
+
+const freightQuoteOptionSchema = z.object({
+  operador: z.string(),
+  modalidade: z.string(),
+  nome: z.string(),
+  prazo_dias: z.number(),
+  valor: z.number(),
+})
+
+export const freightQuoteSchema: z.ZodType<FreightQuote> = z.object({
+  cep_origem: z.string(),
+  cep_destino: z.string(),
+  opcoes: z.array(freightQuoteOptionSchema),
 })
 
 export const ownerTagListSchema: z.ZodType<OwnerTagList> = z.object({

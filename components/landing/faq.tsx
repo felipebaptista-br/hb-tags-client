@@ -22,14 +22,15 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
     question: "As informações podem ser alteradas?",
     answer: (
       <>
-        Por enquanto, para alterar as informações cadastradas, entre em contato com o suporte em{" "}
+        Sim. Entre na sua conta, abra a pulseira ativa e use Editar dados. Se precisar de ajuda,
+        fale com o suporte em{" "}
         <a
           href={`mailto:${supportEmail}`}
           className="font-medium text-brand underline underline-offset-2"
         >
           {supportEmail}
         </a>
-        . Em breve você poderá editar tudo pela sua conta.
+        .
       </>
     ),
   },

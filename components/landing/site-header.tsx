@@ -15,15 +15,15 @@ import {
 import HBLogoWhite from "@/public/assets/hb-tags-logo-branco.svg"
 
 const navLinks = [
-  { href: "#para-quem", label: "Para quem" },
-  { href: "#como-funciona", label: "Como funciona" },
-  { href: "#pedido", label: "Padrão 1" },
-  { href: "#padrao-2", label: "Padrão 2" },
-  { href: "#infantil", label: "Infantil" },
-  { href: "#premium", label: "Premium" },
-  { href: "#tag-pet", label: "Tag Pet" },
-  { href: "#quem-somos", label: "Quem somos" },
-  { href: "#duvidas", label: "Dúvidas" },
+  { href: "/#para-quem", label: "Para quem" },
+  { href: "/#como-funciona", label: "Como funciona" },
+  { href: "/#pedido", label: "Padrão 1" },
+  { href: "/#padrao-2", label: "Padrão 2" },
+  { href: "/#infantil", label: "Infantil" },
+  { href: "/#premium", label: "Premium" },
+  { href: "/#tag-pet", label: "Tag Pet" },
+  { href: "/#quem-somos", label: "Quem somos" },
+  { href: "/#duvidas", label: "Dúvidas" },
 ]
 
 export default function SiteHeader(): React.JSX.Element {
@@ -127,7 +127,7 @@ export default function SiteHeader(): React.JSX.Element {
                 </div>
                 <Button
                   nativeButton={false}
-                  render={<a href="#pedido" />}
+                  render={<a href="/#pedido" />}
                   className="mt-2 h-11 rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand-accent"
                   onClick={() => setBagOpen(false)}
                 >

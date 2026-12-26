@@ -28,7 +28,8 @@ export default function SuspendedPage({ params }: SuspendedPageProps): React.JSX
       <Image src={HBLogo} alt="HB Tags Logo" width={70} height={70} />
       <h1 className="text-base font-bold">Pulseira suspensa</h1>
       <p className="w-full max-w-md text-center text-sm">
-        A Pulseira que você está tentando acessar está suspensa. Para ativá-la, faça login e tente novamente.
+        Esta pulseira está suspensa e o perfil público não está disponível. O login não reativa a
+        pulseira.
       </p>
       <Suspense fallback={<RetryButton />}>
         <RetryLink params={params} />

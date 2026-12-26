@@ -1,7 +1,8 @@
 "use client"
 
-import React, { useMemo } from "react"
+import React, { useMemo, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   CalendarDaysIcon,
   ExternalLinkIcon,
@@ -10,6 +11,7 @@ import {
   XIcon,
 } from "lucide-react"
 import ProfileSections from "@/components/tags/profile-sections"
+import SuspendTagDialog from "@/components/tags/suspend-tag-dialog"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -49,24 +51,57 @@ export default function TagDetailsDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
+  const [suspendOpen, setSuspendOpen] = useState(false)
+  const router = useRouter()
+
+  function handleDetailsOpenChange(next: boolean): void {
+    if (!next) {
+      setSuspendOpen(false)
+    }
+    onOpenChange(next)
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        className="max-h-[90vh] gap-0 overflow-hidden bg-cream p-0 max-sm:top-auto max-sm:bottom-0 max-sm:left-1/2 max-sm:w-full max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none max-sm:max-h-[92dvh] sm:max-w-2xl"
-      >
-        {tag ? <TagDetailsBody tag={tag} categories={categories} /> : null}
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={open} onOpenChange={handleDetailsOpenChange}>
+        <DialogContent
+          showCloseButton={false}
+          className="max-h-[90vh] gap-0 overflow-hidden bg-cream p-0 max-sm:top-auto max-sm:bottom-0 max-sm:left-1/2 max-sm:w-full max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none max-sm:max-h-[92dvh] sm:max-w-2xl"
+        >
+          {tag ? (
+            <TagDetailsBody
+              tag={tag}
+              categories={categories}
+              onSuspend={() => setSuspendOpen(true)}
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+      {tag?.status === "ACTIVATED" ? (
+        <SuspendTagDialog
+          key={`${tag.id}-${suspendOpen ? "open" : "closed"}`}
+          tagId={tag.id}
+          open={suspendOpen}
+          onOpenChange={setSuspendOpen}
+          onSuspended={() => {
+            setSuspendOpen(false)
+            onOpenChange(false)
+            router.refresh()
+          }}
+        />
+      ) : null}
+    </>
   )
 }
 
 function TagDetailsBody({
   tag,
   categories,
+  onSuspend,
 }: {
   tag: OwnerTag
   categories: Category[]
+  onSuspend: () => void
 }): React.JSX.Element {
   const active = tag.status === "ACTIVATED"
   const canActivate = tag.status === "GENERATED"
@@ -177,6 +212,26 @@ function TagDetailsBody({
             className="h-11 w-full rounded-xl bg-brand-accent text-brand-foreground hover:bg-brand-accent/90"
           >
             Ativar
+          </Button>
+        </div>
+      ) : null}
+
+      {active ? (
+        <div className="flex flex-col gap-3 border-t border-foreground/5 bg-cream px-6 py-4">
+          <Button
+            nativeButton={false}
+            render={<Link href={`/${tag.id}/edit`} />}
+            className="h-11 w-full rounded-xl bg-brand-accent text-brand-foreground hover:bg-brand-accent/90"
+          >
+            Editar dados
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full rounded-xl"
+            onClick={onSuspend}
+          >
+            Suspender pulseira
           </Button>
         </div>
       ) : null}

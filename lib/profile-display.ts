@@ -66,8 +66,35 @@ export function orderSectionsForPublic(
   )
 }
 
+const calendarMonthsPt = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+] as const
+
 function optionLabel(field: CategoryField, value: string): string {
   return field.options?.find((option) => option.value === value)?.label ?? value
+}
+
+function formatCalendarDate(value: string): string {
+  const match = value.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!match) {
+    return value
+  }
+  const month = calendarMonthsPt[Number(match[2]) - 1]
+  if (!month) {
+    return value
+  }
+  return `${match[3]} de ${month} de ${match[1]}`
 }
 
 function asRecord(value: JsonValue): { [key: string]: JsonValue } | null {
@@ -96,14 +123,7 @@ function formatScalar(field: CategoryField, value: JsonValue): string | null {
       return optionLabel(field, trimmed)
     }
     if (field.type === "date") {
-      const date = new Date(trimmed)
-      if (!Number.isNaN(date.getTime())) {
-        return date.toLocaleDateString("pt-BR", {
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        })
-      }
+      return formatCalendarDate(trimmed)
     }
     return trimmed
   }

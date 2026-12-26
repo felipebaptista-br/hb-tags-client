@@ -1,6 +1,9 @@
 import React, { Suspense } from "react"
+import Link from "next/link"
 import Image from "next/image"
+import { redirect } from "next/navigation"
 import PublicTagProfile from "@/components/tags/public-tag-profile"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { messageFromApiResult } from "@/lib/api-error-messages"
 import { getCategoryLabel } from "@/lib/category-labels"
@@ -8,6 +11,7 @@ import { buildProfileDisplay } from "@/lib/profile-display"
 import HBLogo from "@/public/assets/hb-tags-logo-branco.svg"
 import GetCategories from "@/services/tags/GET-categories"
 import GetPublicTag from "@/services/tags/GET-public-tag"
+import GetTagResolveById from "@/services/tags/GET-tag-resolve"
 
 interface InformationsPageProps {
   params: Promise<{ id: string }>
@@ -26,10 +30,28 @@ async function PublicTag({ params }: InformationsPageProps): Promise<React.JSX.E
   const [tagResult, categoriesResult] = await Promise.all([GetPublicTag(id), GetCategories()])
 
   if (!tagResult.ok) {
+    const resolved = await GetTagResolveById(id)
+    if (resolved.ok) {
+      switch (resolved.data.action) {
+        case "suspended":
+          redirect(`/${id}/suspended`)
+        case "lost":
+          redirect(`/${id}/lost`)
+        case "not_found":
+          redirect(`/${id}/not-found`)
+        case "activate":
+          redirect(`/${id}/activate`)
+        case "informations":
+          break
+      }
+    }
+
+    const failure = resolved.ok ? tagResult : resolved
     return (
       <BrandStatusScreen
-        title={tagResult.error === "not_found" ? "Pulseira não encontrada" : "Não foi possível carregar"}
-        description={messageFromApiResult(tagResult, "publicTag")}
+        title="Não foi possível carregar"
+        description={messageFromApiResult(failure, resolved.ok ? "publicTag" : "tagResolve")}
+        retryHref={`/${id}`}
       />
     )
   }
@@ -57,15 +79,20 @@ async function PublicTag({ params }: InformationsPageProps): Promise<React.JSX.E
 function BrandStatusScreen({
   title,
   description,
+  retryHref,
 }: {
   title: string
   description: string
+  retryHref: string
 }): React.JSX.Element {
   return (
     <div className="flex min-h-svh w-full flex-col items-center justify-center gap-5 bg-brand px-6 text-brand-foreground">
       <Image src={HBLogo} alt="HB Tags" width={70} height={70} />
       <h1 className="text-base font-bold">{title}</h1>
       <p className="w-full max-w-md text-center text-sm">{description}</p>
+      <Button nativeButton={false} variant="secondary" render={<Link href={retryHref} />}>
+        Tentar novamente
+      </Button>
     </div>
   )
 }
