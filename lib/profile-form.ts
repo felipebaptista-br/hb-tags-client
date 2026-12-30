@@ -353,6 +353,11 @@ export function buildActivateDefaults(
   } as ActivateFormValues
 }
 
+function isKnownOption(field: CategoryField, value: string): boolean {
+  const options = field.options ?? []
+  return options.length === 0 || options.some((option) => option.value === value)
+}
+
 function formValueForField(
   field: CategoryField,
   profile: ProfileData | undefined,
@@ -373,7 +378,15 @@ function formValueForField(
     return formatIsoDateToBr(raw)
   }
   if (field.type === "enum_multi" || field.type === "text_list") {
-    return Array.isArray(raw) ? raw.map((item) => String(item)) : fallback
+    if (!Array.isArray(raw)) {
+      return fallback
+    }
+    const items = raw.map((item) => String(item))
+    return field.type === "enum_multi" ? items.filter((item) => isKnownOption(field, item)) : items
+  }
+  if (field.type === "enum") {
+    const value = typeof raw === "string" || typeof raw === "number" ? String(raw) : ""
+    return isKnownOption(field, value) ? value : fallback
   }
   if (field.type === "contacts") {
     if (!Array.isArray(raw) || raw.length === 0) {
