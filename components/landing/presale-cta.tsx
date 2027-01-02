@@ -22,7 +22,7 @@ export default function PresaleCta({
   hintClassName,
   product,
   color,
-  unavailableLabel = "Pré-venda",
+  unavailableLabel = "Comprar",
 }: {
   href?: string
   label: string
